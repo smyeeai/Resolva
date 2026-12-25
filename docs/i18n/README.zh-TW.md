@@ -1,6 +1,6 @@
 # Resolva
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
+[English](../../README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
 Resolva 是多語言客服工作台，將網站即時聊天與電子郵件集中在同一個收件匣。
 
@@ -19,23 +19,28 @@ Resolva 是多語言客服工作台，將網站即時聊天與電子郵件集中
 
 **收件匣**
 
-![收件匣](docs/screenshots/inbox.png)
+![收件匣](../screenshots/inbox.png)
+
+<details>
+<summary>更多介面截圖</summary>
 
 **客戶資料**
 
-![客戶資料](docs/screenshots/contacts.png)
+![客戶資料](../screenshots/contacts.png)
 
 **統計報告**
 
-![統計報告](docs/screenshots/reports.png)
+![統計報告](../screenshots/reports.png)
 
 **設定**
 
-![設定](docs/screenshots/settings.png)
+![設定](../screenshots/settings.png)
 
 **手機介面**
 
-![手機介面](docs/screenshots/mobile.png)
+![手機介面](../screenshots/mobile.png)
+
+</details>
 
 ## 本機啟動
 
@@ -64,11 +69,11 @@ Node.js 服務透過 PostgreSQL 儲存帳號、對話和附件。本機服務提
 
 ## 設定與使用範圍
 
-分別設定客服信箱、帳號驗證信箱與選用的 AI 服務。郵件需要 IMAP TLS、SMTP 和有效憑證。AI 需要 HTTPS 供應商及使用者確認。localhost 僅能在本機存取。公開 HTTPS、檔案掃描及真實裝置推播需另行設定和驗證。請保管好密鑰與備份。本專案採用 [MIT 授權](LICENSE)。
+分別設定客服信箱、帳號驗證信箱與選用的 AI 服務。郵件需要 IMAP TLS、SMTP 和有效憑證。AI 需要 HTTPS 供應商及使用者確認。localhost 僅能在本機存取。公開 HTTPS、檔案掃描及真實裝置推播需另行設定和驗證。請保管好密鑰與備份。本專案採用 [MIT 授權](../../LICENSE)。
 
 ## 聯絡我
 
 | Telegram | WhatsApp | WeChat |
 |---|---|---|
 | [@nizouge](https://t.me/nizouge) | [透過 WhatsApp 聯絡](https://wa.me/8615820208828) | 微信 ID: `nizouge` |
-| <img src="docs/contact/telegram-link.png" width="160" alt="Telegram 行動條碼"> | <img src="docs/contact/whatsapp-link.png" width="160" alt="WhatsApp 行動條碼"> | <img src="docs/contact/wechat.png" width="160" alt="WeChat 行動條碼"> |
+| <img src="../contact/telegram-link.png" width="160" alt="Telegram 行動條碼"> | <img src="../contact/whatsapp-link.png" width="160" alt="WhatsApp 行動條碼"> | <img src="../contact/wechat.png" width="160" alt="WeChat 行動條碼"> |

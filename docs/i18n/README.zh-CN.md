@@ -1,6 +1,6 @@
 # Resolva
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
+[English](../../README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
 Resolva 是一款多语言客服工作台，将网站在线聊天和电子邮件集中到统一收件箱。
 
@@ -19,23 +19,28 @@ Resolva 是一款多语言客服工作台，将网站在线聊天和电子邮件
 
 **收件箱**
 
-![收件箱](docs/screenshots/inbox.png)
+![收件箱](../screenshots/inbox.png)
+
+<details>
+<summary>更多界面截图</summary>
 
 **客户资料**
 
-![客户资料](docs/screenshots/contacts.png)
+![客户资料](../screenshots/contacts.png)
 
 **统计报告**
 
-![统计报告](docs/screenshots/reports.png)
+![统计报告](../screenshots/reports.png)
 
 **设置**
 
-![设置](docs/screenshots/settings.png)
+![设置](../screenshots/settings.png)
 
 **手机界面**
 
-![手机界面](docs/screenshots/mobile.png)
+![手机界面](../screenshots/mobile.png)
+
+</details>
 
 ## 本地启动
 
@@ -64,11 +69,11 @@ Node.js 服务通过 PostgreSQL 保存账号、会话和附件。工作台、访
 
 ## 配置与使用边界
 
-在设置中分别配置客服邮箱、账号验证码邮箱和可选的 AI 服务。邮件需要 IMAP TLS、SMTP 和有效凭据。AI 翻译和拟回复需要 HTTPS 服务商，并在用户确认后提交。localhost 仅本机可访问。公网 HTTPS、恶意文件扫描和真实设备推送送达需另行配置和验证。请妥善保管密钥及备份。本项目采用 [MIT 许可证](LICENSE)。
+在设置中分别配置客服邮箱、账号验证码邮箱和可选的 AI 服务。邮件需要 IMAP TLS、SMTP 和有效凭据。AI 翻译和拟回复需要 HTTPS 服务商，并在用户确认后提交。localhost 仅本机可访问。公网 HTTPS、恶意文件扫描和真实设备推送送达需另行配置和验证。请妥善保管密钥及备份。本项目采用 [MIT 许可证](../../LICENSE)。
 
 ## 联系我
 
 | Telegram | WhatsApp | WeChat |
 |---|---|---|
 | [@nizouge](https://t.me/nizouge) | [通过 WhatsApp 联系](https://wa.me/8615820208828) | 微信号: `nizouge` |
-| <img src="docs/contact/telegram-link.png" width="160" alt="Telegram 二维码"> | <img src="docs/contact/whatsapp-link.png" width="160" alt="WhatsApp 二维码"> | <img src="docs/contact/wechat.png" width="160" alt="WeChat 二维码"> |
+| <img src="../contact/telegram-link.png" width="160" alt="Telegram 二维码"> | <img src="../contact/whatsapp-link.png" width="160" alt="WhatsApp 二维码"> | <img src="../contact/wechat.png" width="160" alt="WeChat 二维码"> |

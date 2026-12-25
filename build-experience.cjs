@@ -4,7 +4,7 @@ const trigger='if(location.protocol==="https:"||(location.protocol==="http:"&&lo
 if(!html.includes(trigger))throw Error('Application entry changed')
 html=html.replace(trigger,'configureExperience(options)')
 html=html.replaceAll(',null,m.author,m.delivery,m.id,m.filename]',',m.translation||null,m.author,m.delivery,m.id,m.filename]')
-html=html.replace('<script>const glyphs=',()=>'<script>'+fs.readFileSync('experience-data.js','utf8')+'\nconst glyphs=')
+html=html.replace('<script>const glyphs=',()=>'<script>'+fs.readFileSync('src/client/experience-data.js','utf8')+'\nconst glyphs=')
 html=html.replace('<title>Resolva · Inbox</title>','<title>Resolva · 模拟数据体验</title>')
 html=html.replace('<div id="app" v-cloak>','<div id="app" v-cloak><div class="demoToolbar"><span>模拟数据体验 · 40 条会话 · 操作仅在当前页面生效</span><div><button @click="resetExperience">重置数据</button><a href="http://127.0.0.1:4317/">真实工作台 ↗</a></div></div>')
 html=html.replace('</style>',' .demoToolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--tint);color:var(--accent);padding:4px 20px;font-size:12px;min-height:44px;flex:none}.demoToolbar>div{display:flex;align-items:center;gap:20px}.demoToolbar button{font-size:12px;padding:0 12px;color:var(--accent)}.demoToolbar a{color:var(--accent);text-decoration:none}#app:has(>.demoToolbar){height:100dvh;display:flex;flex-direction:column}.demoToolbar~main{flex:1;height:auto;min-height:0}@media(max-width:600px){.demoToolbar{padding:8px 16px;gap:0}.demoToolbar>div{width:100%;justify-content:space-between}} </style>')

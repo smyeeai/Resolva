@@ -3,7 +3,7 @@ const folder=path.resolve(process.argv[2]||'.')
 const manifest=JSON.parse(fs.readFileSync(path.join(folder,'manifest.json'),'utf8'))
 let failed=false
 for(const entry of manifest){
- if(path.basename(entry.file)!==entry.file)throw Error('Invalid manifest path')
+ if(typeof entry.file!=='string'||!entry.file||/[\\\\:]/.test(entry.file)||path.posix.isAbsolute(entry.file)||entry.file.split('/').some(part=>!part||part==='.'||part==='..'))throw Error('Invalid manifest path')
  const file=path.join(folder,entry.file)
  const hash=fs.existsSync(file)?crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'):''
  if(hash!==entry.sha256){console.error('Mismatch:',entry.file);failed=true}

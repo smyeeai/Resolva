@@ -19,11 +19,11 @@ async function api(action,b={},expected=200){
   assert(initial.requests>0)
   assert(initial.memorySamples.length>0)
   for(const field of ['rss','heapUsed','heapTotal','external','buffers'])assert(initial.memorySamples[0][field]>=0)
-  const validate=require('./attachment.cjs'),fail=()=>{throw Error('rejected')}
+  const validate=require('../src/server/attachment.cjs'),fail=()=>{throw Error('rejected')}
   for(const name of ['a.txt','a.png'])assert.throws(()=>validate({name,data:'a!==garbage'},fail))
   assert.throws(()=>validate({name:'a.txt',data:Buffer.from([255,254]).toString('base64')},fail))
   assert.equal(validate({name:'a.txt',data:'SGVsbG8='},fail)[1].toString(),'Hello')
-  const failing=require('./runtime.cjs')({query:async()=>{throw Error('offline')}})
+  const failing=require('../src/server/runtime.cjs')({query:async()=>{throw Error('offline')}})
   assert.equal(await failing.health(),false)
   await assert.rejects(failing.task('sample',async()=>{throw Error('failed')}))
   assert(failing.snapshot().tasks.sample.failed)

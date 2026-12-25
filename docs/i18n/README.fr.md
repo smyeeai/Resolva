@@ -1,6 +1,6 @@
 # Resolva
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
+[English](../../README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
 Un espace de support multilingue pour le chat web et les e-mails.
 
@@ -19,23 +19,28 @@ Les captures montrent des données de démonstration. La langue se règle dans l
 
 **Réception**
 
-![Réception](docs/screenshots/inbox.png)
+![Réception](../screenshots/inbox.png)
+
+<details>
+<summary>Autres captures</summary>
 
 **Clients**
 
-![Clients](docs/screenshots/contacts.png)
+![Clients](../screenshots/contacts.png)
 
 **Rapports**
 
-![Rapports](docs/screenshots/reports.png)
+![Rapports](../screenshots/reports.png)
 
 **Réglages**
 
-![Réglages](docs/screenshots/settings.png)
+![Réglages](../screenshots/settings.png)
 
 **Mobile**
 
-![Mobile](docs/screenshots/mobile.png)
+![Mobile](../screenshots/mobile.png)
+
+</details>
 
 ## Démarrage local
 
@@ -64,11 +69,11 @@ Avec la base active, npm start lance l’application. npm run backup crée et v�
 
 ## Configuration et limites
 
-Configurez séparément les e-mails de support, de vérification et le service IA facultatif. Le courrier nécessite IMAP TLS, SMTP et des identifiants valides. L’IA exige un fournisseur HTTPS et une confirmation. localhost est accessible uniquement sur le poste. HTTPS public, analyse des fichiers et notifications sur appareils réels nécessitent une configuration et une validation supplémentaires. Protégez secrets et sauvegardes. Ce projet est sous [licence MIT](LICENSE).
+Configurez séparément les e-mails de support, de vérification et le service IA facultatif. Le courrier nécessite IMAP TLS, SMTP et des identifiants valides. L’IA exige un fournisseur HTTPS et une confirmation. localhost est accessible uniquement sur le poste. HTTPS public, analyse des fichiers et notifications sur appareils réels nécessitent une configuration et une validation supplémentaires. Protégez secrets et sauvegardes. Ce projet est sous [licence MIT](../../LICENSE).
 
 ## Contact
 
 | Telegram | WhatsApp | WeChat |
 |---|---|---|
 | [@nizouge](https://t.me/nizouge) | [Discuter sur WhatsApp](https://wa.me/8615820208828) | Identifiant WeChat: `nizouge` |
-| <img src="docs/contact/telegram-link.png" width="160" alt="Telegram Code QR"> | <img src="docs/contact/whatsapp-link.png" width="160" alt="WhatsApp Code QR"> | <img src="docs/contact/wechat.png" width="160" alt="WeChat Code QR"> |
+| <img src="../contact/telegram-link.png" width="160" alt="Telegram Code QR"> | <img src="../contact/whatsapp-link.png" width="160" alt="WhatsApp Code QR"> | <img src="../contact/wechat.png" width="160" alt="WeChat Code QR"> |

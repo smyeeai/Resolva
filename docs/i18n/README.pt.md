@@ -1,6 +1,6 @@
 # Resolva
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
+[English](../../README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
 Um espaço de suporte multilíngue para chat web e e-mail.
 
@@ -19,23 +19,28 @@ As imagens mostram dados de exemplo. O idioma pode ser alterado nas configuraç�
 
 **Caixa de entrada**
 
-![Caixa de entrada](docs/screenshots/inbox.png)
+![Caixa de entrada](../screenshots/inbox.png)
+
+<details>
+<summary>Mais capturas</summary>
 
 **Clientes**
 
-![Clientes](docs/screenshots/contacts.png)
+![Clientes](../screenshots/contacts.png)
 
 **Relatórios**
 
-![Relatórios](docs/screenshots/reports.png)
+![Relatórios](../screenshots/reports.png)
 
 **Configurações**
 
-![Configurações](docs/screenshots/settings.png)
+![Configurações](../screenshots/settings.png)
 
 **Celular**
 
-![Celular](docs/screenshots/mobile.png)
+![Celular](../screenshots/mobile.png)
+
+</details>
 
 ## Início local
 
@@ -64,11 +69,11 @@ Com o banco ativo, npm start inicia o aplicativo. npm run backup cria e verifica
 
 ## Configuração e limites
 
-Configure separadamente o e-mail de suporte, o de verificação e a IA opcional. O e-mail requer IMAP TLS, SMTP e credenciais válidas. A IA exige um provedor HTTPS e confirmação. localhost só é acessível no computador local. HTTPS público, verificação de arquivos e notificações em dispositivos reais exigem configuração e validação adicionais. Proteja chaves e backups. O projeto usa a [licença MIT](LICENSE).
+Configure separadamente o e-mail de suporte, o de verificação e a IA opcional. O e-mail requer IMAP TLS, SMTP e credenciais válidas. A IA exige um provedor HTTPS e confirmação. localhost só é acessível no computador local. HTTPS público, verificação de arquivos e notificações em dispositivos reais exigem configuração e validação adicionais. Proteja chaves e backups. O projeto usa a [licença MIT](../../LICENSE).
 
 ## Contato
 
 | Telegram | WhatsApp | WeChat |
 |---|---|---|
 | [@nizouge](https://t.me/nizouge) | [Conversar no WhatsApp](https://wa.me/8615820208828) | ID do WeChat: `nizouge` |
-| <img src="docs/contact/telegram-link.png" width="160" alt="Telegram Código QR"> | <img src="docs/contact/whatsapp-link.png" width="160" alt="WhatsApp Código QR"> | <img src="docs/contact/wechat.png" width="160" alt="WeChat Código QR"> |
+| <img src="../contact/telegram-link.png" width="160" alt="Telegram Código QR"> | <img src="../contact/whatsapp-link.png" width="160" alt="WhatsApp Código QR"> | <img src="../contact/wechat.png" width="160" alt="WeChat Código QR"> |

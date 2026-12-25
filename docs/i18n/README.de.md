@@ -1,6 +1,6 @@
 # Resolva
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
+[English](../../README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
 Ein mehrsprachiger Support-Arbeitsplatz für Webchat und E-Mail.
 
@@ -19,23 +19,28 @@ Die Bilder zeigen Beispieldaten. Die Sprache lässt sich in den Einstellungen ä
 
 **Posteingang**
 
-![Posteingang](docs/screenshots/inbox.png)
+![Posteingang](../screenshots/inbox.png)
+
+<details>
+<summary>Weitere Screenshots</summary>
 
 **Kunden**
 
-![Kunden](docs/screenshots/contacts.png)
+![Kunden](../screenshots/contacts.png)
 
 **Berichte**
 
-![Berichte](docs/screenshots/reports.png)
+![Berichte](../screenshots/reports.png)
 
 **Einstellungen**
 
-![Einstellungen](docs/screenshots/settings.png)
+![Einstellungen](../screenshots/settings.png)
 
 **Mobil**
 
-![Mobil](docs/screenshots/mobile.png)
+![Mobil](../screenshots/mobile.png)
+
+</details>
 
 ## Lokaler Start
 
@@ -64,11 +69,11 @@ Bei laufender Datenbank startet npm start die Anwendung. npm run backup erstellt
 
 ## Konfiguration und Grenzen
 
-Richten Sie Support-Mail, Verifizierungsmail und optionale KI getrennt ein. E-Mail benötigt IMAP TLS, SMTP und gültige Zugangsdaten. KI benötigt einen HTTPS-Anbieter und eine Bestätigung. localhost ist nur auf diesem Rechner erreichbar. Öffentliches HTTPS, Dateiscans und Push auf echten Geräten erfordern weitere Einrichtung und Prüfung. Geheimnisse und Sicherungen vertraulich behandeln. Das Projekt steht unter der [MIT-Lizenz](LICENSE).
+Richten Sie Support-Mail, Verifizierungsmail und optionale KI getrennt ein. E-Mail benötigt IMAP TLS, SMTP und gültige Zugangsdaten. KI benötigt einen HTTPS-Anbieter und eine Bestätigung. localhost ist nur auf diesem Rechner erreichbar. Öffentliches HTTPS, Dateiscans und Push auf echten Geräten erfordern weitere Einrichtung und Prüfung. Geheimnisse und Sicherungen vertraulich behandeln. Das Projekt steht unter der [MIT-Lizenz](../../LICENSE).
 
 ## Kontakt
 
 | Telegram | WhatsApp | WeChat |
 |---|---|---|
 | [@nizouge](https://t.me/nizouge) | [Auf WhatsApp chatten](https://wa.me/8615820208828) | WeChat-ID: `nizouge` |
-| <img src="docs/contact/telegram-link.png" width="160" alt="Telegram QR-Code"> | <img src="docs/contact/whatsapp-link.png" width="160" alt="WhatsApp QR-Code"> | <img src="docs/contact/wechat.png" width="160" alt="WeChat QR-Code"> |
+| <img src="../contact/telegram-link.png" width="160" alt="Telegram QR-Code"> | <img src="../contact/whatsapp-link.png" width="160" alt="WhatsApp QR-Code"> | <img src="../contact/wechat.png" width="160" alt="WeChat QR-Code"> |

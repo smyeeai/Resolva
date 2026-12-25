@@ -22,7 +22,7 @@ async function launch(test){
   })
   await started
   console.log('Stage:',test)
-  const child=spawn(process.execPath,[test+'-test.cjs'],{env:testEnv,windowsHide:true,stdio:'inherit'})
+  const child=spawn(process.execPath,['tests/'+test+'-test.cjs'],{env:testEnv,windowsHide:true,stdio:'inherit'})
   const [code]=await once(child,'exit')
   if(code!==0)throw Error(test+' failed')
  }finally{

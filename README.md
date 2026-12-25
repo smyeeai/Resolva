@@ -1,6 +1,6 @@
 # Resolva
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
+[English](README.md) · [简体中文](docs/i18n/README.zh-CN.md) · [Español](docs/i18n/README.es.md) · [Français](docs/i18n/README.fr.md) · [Deutsch](docs/i18n/README.de.md) · [Português](docs/i18n/README.pt.md) · [繁體中文](docs/i18n/README.zh-TW.md) · [日本語](docs/i18n/README.ja.md) · [한국어](docs/i18n/README.ko.md)
 
 A multilingual workspace for website chat and email support.
 
@@ -21,6 +21,9 @@ Screenshots show sample data in the demo workspace. Interface language can be ch
 
 ![Inbox](docs/screenshots/inbox.png)
 
+<details>
+<summary>More screenshots</summary>
+
 **Contacts**
 
 ![Contacts](docs/screenshots/contacts.png)
@@ -36,6 +39,8 @@ Screenshots show sample data in the demo workspace. Interface language can be ch
 **Mobile**
 
 ![Mobile](docs/screenshots/mobile.png)
+
+</details>
 
 ## Local setup
 
@@ -57,6 +62,19 @@ npm ci
 ## Project structure
 
 The Node.js server uses PostgreSQL for accounts, conversations and attachments. The browser workspace, visitor widget and public home are served by the same local process. Docker Compose runs the database on port 55437.
+
+## Repository layout
+
+```text
+src/client/    Interface source and templates
+src/server/    Server modules and SQL
+tests/         Automated tests
+docs/i18n/     Translated READMEs
+docs/guides/   Setup and operating guides
+docs/screenshots/  Product images
+```
+
+See the [documentation index](docs/README.md) for guides and translations.
 
 ## Useful commands
 
