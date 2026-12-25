@@ -65,3 +65,10 @@ npm start starts the local app when the database is running. npm run backup crea
 ## Configuration and limits
 
 Configure support email, account verification email and optional AI separately in Settings. Email requires IMAP TLS, SMTP and valid credentials. AI translation and drafts require an HTTPS provider and user confirmation. Localhost is accessible on the host only. Public HTTPS, malware scanning and real-device push delivery need separate configuration and validation. Keep secrets and backups private. Licensed under the [MIT License](LICENSE).
+
+## Contact
+
+| Telegram | WhatsApp | WeChat |
+|---|---|---|
+| [@nizouge](https://t.me/nizouge) | [Chat on WhatsApp](https://wa.me/8615820208828) | WeChat ID: `nizouge` |
+| <img src="docs/contact/telegram-link.png" width="160" alt="Telegram QR code"> | <img src="docs/contact/whatsapp-link.png" width="160" alt="WhatsApp QR code"> | <img src="docs/contact/wechat.png" width="160" alt="WeChat QR code"> |

@@ -65,3 +65,10 @@ Bei laufender Datenbank startet npm start die Anwendung. npm run backup erstellt
 ## Konfiguration und Grenzen
 
 Richten Sie Support-Mail, Verifizierungsmail und optionale KI getrennt ein. E-Mail benötigt IMAP TLS, SMTP und gültige Zugangsdaten. KI benötigt einen HTTPS-Anbieter und eine Bestätigung. localhost ist nur auf diesem Rechner erreichbar. Öffentliches HTTPS, Dateiscans und Push auf echten Geräten erfordern weitere Einrichtung und Prüfung. Geheimnisse und Sicherungen vertraulich behandeln. Das Projekt steht unter der [MIT-Lizenz](LICENSE).
+
+## Kontakt
+
+| Telegram | WhatsApp | WeChat |
+|---|---|---|
+| [@nizouge](https://t.me/nizouge) | [Auf WhatsApp chatten](https://wa.me/8615820208828) | WeChat-ID: `nizouge` |
+| <img src="docs/contact/telegram-link.png" width="160" alt="Telegram QR-Code"> | <img src="docs/contact/whatsapp-link.png" width="160" alt="WhatsApp QR-Code"> | <img src="docs/contact/wechat.png" width="160" alt="WeChat QR-Code"> |

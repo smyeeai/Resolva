@@ -65,3 +65,10 @@ DB 起動中は npm start でアプリを起動します。npm run backup は暗
 ## 設定と制限
 
 サポートメール、認証メール、任意の AI サービスは個別に設定します。メールには IMAP TLS、SMTP、有効な認証情報が必要です。AI は HTTPS プロバイダーと利用者の確認を必要とします。localhost は端末内のみで利用できます。公開 HTTPS、ファイルスキャン、実機への通知配信は別途設定と検証が必要です。秘密情報とバックアップを保管してください。[MIT ライセンス](LICENSE)を採用しています。
+
+## 連絡先
+
+| Telegram | WhatsApp | WeChat |
+|---|---|---|
+| [@nizouge](https://t.me/nizouge) | [WhatsApp で連絡](https://wa.me/8615820208828) | WeChat ID: `nizouge` |
+| <img src="docs/contact/telegram-link.png" width="160" alt="Telegram QR コード"> | <img src="docs/contact/whatsapp-link.png" width="160" alt="WhatsApp QR コード"> | <img src="docs/contact/wechat.png" width="160" alt="WeChat QR コード"> |

@@ -65,3 +65,10 @@ Con la base activa, npm start inicia la aplicación. npm run backup crea y verif
 ## Configuración y límites
 
 Configura por separado el correo de soporte, el de verificación y la IA opcional. El correo requiere IMAP TLS, SMTP y credenciales válidas. La IA requiere un proveedor HTTPS y confirmación. localhost solo funciona en el equipo local. HTTPS público, análisis de archivos y notificaciones en dispositivos reales requieren configuración y validación adicionales. Protege claves y copias. El proyecto utiliza la [licencia MIT](LICENSE).
+
+## Contacto
+
+| Telegram | WhatsApp | WeChat |
+|---|---|---|
+| [@nizouge](https://t.me/nizouge) | [Chatear en WhatsApp](https://wa.me/8615820208828) | ID de WeChat: `nizouge` |
+| <img src="docs/contact/telegram-link.png" width="160" alt="Telegram Código QR"> | <img src="docs/contact/whatsapp-link.png" width="160" alt="WhatsApp Código QR"> | <img src="docs/contact/wechat.png" width="160" alt="WeChat Código QR"> |

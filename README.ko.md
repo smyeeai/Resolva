@@ -65,3 +65,10 @@ Node.js 서버는 계정, 대화, 첨부 파일을 PostgreSQL에 저장합니다
 ## 설정 및 제한
 
 지원 이메일, 계정 인증 이메일, 선택적 AI 서비스를 각각 설정합니다. 이메일에는 IMAP TLS, SMTP, 유효한 자격 증명이 필요합니다. AI에는 HTTPS 공급자와 사용자 확인이 필요합니다. localhost는 해당 컴퓨터에서만 접근할 수 있습니다. 공개 HTTPS, 파일 검사, 실제 기기 푸시 전달은 별도 설정과 검증이 필요합니다. 비밀값과 백업을 안전하게 보관하세요. [MIT 라이선스](LICENSE)를 사용합니다.
+
+## 연락처
+
+| Telegram | WhatsApp | WeChat |
+|---|---|---|
+| [@nizouge](https://t.me/nizouge) | [WhatsApp으로 연락](https://wa.me/8615820208828) | 위챗 ID: `nizouge` |
+| <img src="docs/contact/telegram-link.png" width="160" alt="Telegram QR 코드"> | <img src="docs/contact/whatsapp-link.png" width="160" alt="WhatsApp QR 코드"> | <img src="docs/contact/wechat.png" width="160" alt="WeChat QR 코드"> |

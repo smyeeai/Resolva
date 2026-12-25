@@ -65,3 +65,10 @@ Com o banco ativo, npm start inicia o aplicativo. npm run backup cria e verifica
 ## Configuração e limites
 
 Configure separadamente o e-mail de suporte, o de verificação e a IA opcional. O e-mail requer IMAP TLS, SMTP e credenciais válidas. A IA exige um provedor HTTPS e confirmação. localhost só é acessível no computador local. HTTPS público, verificação de arquivos e notificações em dispositivos reais exigem configuração e validação adicionais. Proteja chaves e backups. O projeto usa a [licença MIT](LICENSE).
+
+## Contato
+
+| Telegram | WhatsApp | WeChat |
+|---|---|---|
+| [@nizouge](https://t.me/nizouge) | [Conversar no WhatsApp](https://wa.me/8615820208828) | ID do WeChat: `nizouge` |
+| <img src="docs/contact/telegram-link.png" width="160" alt="Telegram Código QR"> | <img src="docs/contact/whatsapp-link.png" width="160" alt="WhatsApp Código QR"> | <img src="docs/contact/wechat.png" width="160" alt="WeChat Código QR"> |

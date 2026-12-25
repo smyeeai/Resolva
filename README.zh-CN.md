@@ -65,3 +65,10 @@ Node.js 服务通过 PostgreSQL 保存账号、会话和附件。工作台、访
 ## 配置与使用边界
 
 在设置中分别配置客服邮箱、账号验证码邮箱和可选的 AI 服务。邮件需要 IMAP TLS、SMTP 和有效凭据。AI 翻译和拟回复需要 HTTPS 服务商，并在用户确认后提交。localhost 仅本机可访问。公网 HTTPS、恶意文件扫描和真实设备推送送达需另行配置和验证。请妥善保管密钥及备份。本项目采用 [MIT 许可证](LICENSE)。
+
+## 联系我
+
+| Telegram | WhatsApp | WeChat |
+|---|---|---|
+| [@nizouge](https://t.me/nizouge) | [通过 WhatsApp 联系](https://wa.me/8615820208828) | 微信号: `nizouge` |
+| <img src="docs/contact/telegram-link.png" width="160" alt="Telegram 二维码"> | <img src="docs/contact/whatsapp-link.png" width="160" alt="WhatsApp 二维码"> | <img src="docs/contact/wechat.png" width="160" alt="WeChat 二维码"> |

@@ -65,3 +65,10 @@ Node.js 服務透過 PostgreSQL 儲存帳號、對話和附件。本機服務提
 ## 設定與使用範圍
 
 分別設定客服信箱、帳號驗證信箱與選用的 AI 服務。郵件需要 IMAP TLS、SMTP 和有效憑證。AI 需要 HTTPS 供應商及使用者確認。localhost 僅能在本機存取。公開 HTTPS、檔案掃描及真實裝置推播需另行設定和驗證。請保管好密鑰與備份。本專案採用 [MIT 授權](LICENSE)。
+
+## 聯絡我
+
+| Telegram | WhatsApp | WeChat |
+|---|---|---|
+| [@nizouge](https://t.me/nizouge) | [透過 WhatsApp 聯絡](https://wa.me/8615820208828) | 微信 ID: `nizouge` |
+| <img src="docs/contact/telegram-link.png" width="160" alt="Telegram 行動條碼"> | <img src="docs/contact/whatsapp-link.png" width="160" alt="WhatsApp 行動條碼"> | <img src="docs/contact/wechat.png" width="160" alt="WeChat 行動條碼"> |
