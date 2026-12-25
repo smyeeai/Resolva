@@ -1,6 +1,6 @@
 const fs=require('node:fs'),crypto=require('node:crypto')
 const {Client}=require('pg')
-const {scan,settings}=require('./attachment-scan.cjs')
+const {scan,settings}=require('./src/server/attachment-scan.cjs')
 const db=new Client({host:'127.0.0.1',port:55437,database:'resolva',user:'resolva',password:fs.readFileSync('.db-password','utf8').trim(),connectionTimeoutMillis:3000})
 ;(async()=>{
  if(!settings().host)throw Error('Configure the scanner first')

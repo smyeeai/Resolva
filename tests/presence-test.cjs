@@ -45,7 +45,7 @@ async function api(p,action,b={}){
   await a.locator('.peerTyping').waitFor({state:'hidden'})
   assert.equal(await api(b,'typing',{id,active:true}),401)
   let now=1000,notified=0
-  const fake=require('./presence.cjs')({one:async()=>({id:1}),all:async()=>[{hash:'s',id:2,email:'agent'}],fail:()=>{throw Error()},notify:()=>notified++,now:()=>now})
+  const fake=require('../src/server/presence.cjs')({one:async()=>({id:1}),all:async()=>[{hash:'s',id:2,email:'agent'}],fail:()=>{throw Error()},notify:()=>notified++,now:()=>now})
   await fake.set({id:1,agent:2},'s',{id:1,active:true})
   assert.equal((await fake.list({id:1,agent:3})).length,1)
   now+=12001;fake.expire()

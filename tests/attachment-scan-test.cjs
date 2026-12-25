@@ -1,5 +1,5 @@
 const net=require('node:net'),assert=require('node:assert/strict')
-const scanner=require('./attachment-scan.cjs')
+const scanner=require('../src/server/attachment-scan.cjs')
 let response='stream: OK\0'
 const server=net.createServer(socket=>{
  let input=Buffer.alloc(0)

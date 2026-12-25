@@ -100,6 +100,7 @@ const a=client(),other=client(),staff=client()
    await page.click('.primary')
    await page.click('.profile')
    await page.click('[data-area="5"]')
+   await page.waitForFunction(()=>document.querySelector('#app').__vue_app__?._container?._vnode?.component?.proxy?.runtimeInfo)
    await page.evaluate(()=>{
     const vm=document.querySelector('#app').__vue_app__._container._vnode.component.proxy
     vm.runtimeInfo.memoryHistory=[

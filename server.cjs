@@ -9,10 +9,10 @@ const stage=process.env.RESOLVA_STAGE
 if(stage&&(!/^resolva_stage_[a-f0-9]{16}$/.test(stage)||port===4317||!process.env.RESOLVA_CONFIG))throw Error('Invalid stage environment')
 const passwordFile=stage&&process.env.RESOLVA_STAGE_PASSWORD_FILE?process.env.RESOLVA_STAGE_PASSWORD_FILE:'.db-password'
 const pool=new Pool({host:'127.0.0.1',port:55437,user:'resolva',database:stage||'resolva',password:fs.readFileSync(passwordFile,'utf8').trim(),connectionTimeoutMillis:3000,idleTimeoutMillis:30000,statement_timeout:20000})
-const runtime=require('./runtime.cjs')(pool)
+const runtime=require('./src/server/runtime.cjs')(pool)
 pool.on('error',()=>console.error('Database idle connection error'))
-const providers=require('./providers.cjs')
-const mail=require('./mail.cjs')
+const providers=require('./src/server/providers.cjs')
+const mail=require('./src/server/mail.cjs')
 const smtpPort=Number(process.env.SMTP_PORT||port+6000)
 const ready=pool.query(`
 CREATE TABLE IF NOT EXISTS accounts(id SERIAL PRIMARY KEY,email TEXT UNIQUE,salt TEXT,hash TEXT,org TEXT,code TEXT UNIQUE);
@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS sessions(hash TEXT PRIMARY KEY,org INTEGER REFERENCES
 CREATE TABLE IF NOT EXISTS chats(id SERIAL PRIMARY KEY,org INTEGER REFERENCES accounts(id),visitor TEXT UNIQUE,name TEXT,state INTEGER DEFAULT 0,due DOUBLE PRECISION,owned INTEGER DEFAULT 0,tags TEXT DEFAULT '[]',seen INTEGER DEFAULT 0);
 CREATE INDEX IF NOT EXISTS byOrg ON chats(org);
 CREATE TABLE IF NOT EXISTS messages(id SERIAL PRIMARY KEY,chat INTEGER REFERENCES chats(id),kind INTEGER,body TEXT,at DOUBLE PRECISION,nonce TEXT,UNIQUE(chat,nonce));
-`+fs.readFileSync("channels.sql","utf8")+fs.readFileSync("support.sql","utf8")+fs.readFileSync("operations.sql","utf8"))
+`+fs.readFileSync("src/server/channels.sql","utf8")+fs.readFileSync("src/server/support.sql","utf8")+fs.readFileSync("src/server/operations.sql","utf8"))
 const token=()=>crypto.randomBytes(32).toString("hex")
 function statements(conn){
  const all=async(sql,...args)=>{let n=0;return (await conn.query(sql.replace(/\?/g,()=>"$"+(++n)),args)).rows}
@@ -36,18 +36,18 @@ async function transaction(fn){
  catch(e){await client.query('ROLLBACK');throw e}
  finally{client.release()}
 }
-const scheduled=require('./scheduled-backup.cjs')
+const scheduled=require('./src/server/scheduled-backup.cjs')
 const backupsOn=!stage&&port===4317&&!process.env.RESOLVA_CONFIG&&process.env.RESOLVA_BACKUP!=='off'
 if(backupsOn)ready.then(()=>{scheduled.tick();setInterval(scheduled.tick,900000).unref()})
 const streams=new Set()
 const receiptChecks=new Map()
-const acceptance=require('./mail-acceptance.cjs')({one,run})
-const presence=require('./presence.cjs')({one,all,fail,notify})
-const ops=require('./operations.cjs')({all,one,run,transaction,derive,fail,limit,digest,notify,streams})
+const acceptance=require('./src/server/mail-acceptance.cjs')({one,run})
+const presence=require('./src/server/presence.cjs')({one,all,fail,notify})
+const ops=require('./src/server/operations.cjs')({all,one,run,transaction,derive,fail,limit,digest,notify,streams})
 ready.then(()=>setInterval(()=>runtime.task('mail',()=>ops.tick()).catch(e=>console.error('poll',e.code)),stage?1000:5000).unref())
-const identity=require('./identity.cjs')({one,run,transaction,fail,field,limit,derive,token,streams,notify})
-const support=require('./support.cjs')({one,all,run,fail,field,notify})
-const team=require('./team.cjs')({one,all,run,transaction,fail,token,digest,notify,streams})
+const identity=require('./src/server/identity.cjs')({one,run,transaction,fail,field,limit,derive,token,streams,notify})
+const support=require('./src/server/support.cjs')({one,all,run,fail,field,notify})
+const team=require('./src/server/team.cjs')({one,all,run,transaction,fail,token,digest,notify,streams})
 ready.then(()=>mail.incoming({one,transaction,notify,port:smtpPort}))
 function notify(org,chat){
  for(const s of streams)if(!s.res.writableEnded&&s.org===org&&(!s.chat||s.chat===chat||chat==='visitors'))s.res.write('data: refresh\n\n')
@@ -270,7 +270,7 @@ async function handle(req,res){
    const previous=providers.identity()
    if(action==='identitysettings')return ok(previous?{address:previous.address,user:previous.user||previous.address,smtpHost:previous.smtpHost||'',smtpPort:previous.smtpPort||465,hasPassword:!!previous.password}:null)
    const local=!!stage&&b.smtpHost==='127.0.0.1'
-   const setup=require('./mail-setup.cjs')
+   const setup=require('./src/server/mail-setup.cjs')
    const sender=setup.validateSender(b,previous,fail,local)
    const result=await setup.diagnoseSender(sender,local)
    if(result.smtp.ok){
@@ -287,7 +287,7 @@ async function handle(req,res){
    const previous=providers.emailConfig(user.mailbox)
    if(action==='mailsettings')return ok(previous?{address:previous.address,user:previous.user||previous.address,imapHost:previous.imapHost||'',imapPort:previous.imapPort||993,smtpHost:previous.smtpHost||'',smtpPort:previous.smtpPort||465,hasPassword:!!previous.password}:null)
    const local=!!stage&&b.imapHost==='127.0.0.1'&&b.smtpHost==='127.0.0.1'
-   const setup=require('./mail-setup.cjs')
+   const setup=require('./src/server/mail-setup.cjs')
    const email=setup.validate(b,previous,fail,local)
    const result=await setup.diagnose(email,local)
    if(result.imap.ok&&result.smtp.ok){
@@ -323,8 +323,8 @@ async function handle(req,res){
     backupTime:backupsOn?backup.verified||null:null,
     identity:identity.enabled(),
     mailbox:!!providers.info(user.mailbox).address,
-    attachmentScan:require('./attachment-scan.cjs').settings().host?'configured':'disabled',
-    scannerHealth:await require('./attachment-scan.cjs').health(),
+    attachmentScan:require('./src/server/attachment-scan.cjs').settings().host?'configured':'disabled',
+    scannerHealth:await require('./src/server/attachment-scan.cjs').health(),
     acceptance:await acceptance.read(user,providers.info(user.mailbox).address)
    })
   }
@@ -430,7 +430,7 @@ async function handle(req,res){
  if(action!=='send')fail(404)
  
  const [filename,payload]=support.attachment(b.file,fail)
- await require('./attachment-scan.cjs').enforce(payload,fail)
+ await require('./src/server/attachment-scan.cjs').enforce(payload,fail)
  const kind=code?0:b.note?2:1,body=field(b.body||filename,4000),nonce=field(b.nonce,80)
  limit('send'+chat.id,120)
  const inserted=await transaction(async({one,run})=>{
