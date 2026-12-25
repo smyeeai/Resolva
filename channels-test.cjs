@@ -1,0 +1,120 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict')
+const port=Number(process.env.PORT||4317),base='http://127.0.0.1:'+port+'/'
+const id=crypto.randomUUID(),password=crypto.randomUUID()
+const mailer=require('nodemailer'),{simpleParser}=require('mailparser')
+async function post(p,action,b={}){
+ return p.evaluate(async({action,b})=>{
+  const r=await fetch('/api/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)})
+  return r.ok?await r.json():r.status
+ },{action,b})
+}
+;(async()=>{
+ const browser=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{})
+ const errors=[]
+ async function page(width=1340){
+  const p=await browser.newPage({viewport:{width,height:900}})
+  p.setDefaultTimeout(5000)
+  p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
+  await p.goto(base)
+  return p
+ }
+ try{
+ const a=await page(),b=await page(390),v=await page(390),other=await page()
+ const reg=(p,name)=>post(p,'register',{email:name+id+'@example.com',org:name,password})
+ assert((await reg(a,'Owner')).ok);assert((await reg(other,'Outside')).ok)
+ await a.goto(base+'#settings');await a.reload()
+ await a.click('[data-area="1"]')
+ const email='member'+id+'@example.com'
+ await a.fill('.inviteEmail',email);await a.press('.inviteEmail','Enter')
+ const url=await a.locator('textarea[aria-label="邀请链接"]').inputValue()
+ await b.goto(url);await b.reload()
+ await b.fill('input[type=email]',email);await b.fill('input[type=password]',password)
+ await b.click('.primary')
+ await b.waitForSelector('footer button')
+ const member=await post(b,'read')
+ assert.equal(member.admin,false)
+ assert.equal(await post(b,'mailsettings'),403)
+ assert.equal(await post(b,'mailsetup',{}),403)
+ assert.equal(await post(b,'identitysendtest'),403)
+ assert.equal(await post(b,'rename',{org:'x'}),403)
+ assert.equal(await post(b,'invite',{email:'x@example.com'}),403)
+ assert.equal(await post(other,'member',{id:member.agent,active:false}),404)
+ await v.goto(await a.getAttribute('a[href*="/preview/"]','href'))
+ await v.click('#resolva-chat button')
+ const frame=v.frameLocator('iframe')
+ await frame.locator('form input').fill('widget question');await frame.locator('form button').click()
+ await b.waitForSelector('.row')
+ await b.click('.row');await b.fill('textarea','real agent');await b.click('.send button')
+ await frame.getByText('real agent').waitFor()
+ let chat=(await post(a,'read')).chats[0]
+ assert.equal(chat.assignee,member.agent)
+ assert.equal(chat.messages.at(-1).author,email)
+ assert.equal(await post(other,'export',{id:chat.messages[0].id}),404)
+ assert((await post(a,'member',{id:member.agent,active:false})).ok)
+ assert.equal(await post(b,'read'),401)
+ assert.equal((await post(a,'read')).chats[0].assignee,null)
+ console.log('PASS widget, invite, membership, author, revocation')
+ const sender=mailer.createTransport({host:'127.0.0.1',port:member.smtpPort,ignoreTLS:true,connectionTimeout:4000})
+ const sample=require('fs').readFileSync('icon192.png')
+ const msg={attachments:[{filename:'sample.png',content:sample}],from:'Ana <client@example.com>',to:member.inbox,subject:'物流进度',text:'查询订单',messageId:'<'+id+'@example.com>'}
+ await sender.sendMail(msg);await sender.sendMail(msg)
+ await a.click('aside nav button')
+ await a.locator('.row').filter({hasText:'物流进度'}).click()
+ chat=(await post(a,'read')).chats[0]
+ assert.equal(chat.messages.length,1)
+ await a.click('.photoOpen')
+ await a.waitForFunction(()=>document.querySelector('dialog img')?.naturalWidth===192)
+ await a.click('dialog header button')
+ await a.setInputFiles('.tools input','icon192.png')
+ await a.waitForSelector('.composer>.eml')
+ await a.fill('textarea','周五送达');await a.click('.send button')
+ await a.waitForSelector('.kind1 .mailActions')
+ const data=(await post(a,'read')).chats[0]
+ const mid=data.messages.at(-1).id
+ assert.equal(await post(other,'export',{id:mid}),404)
+ const r=await post(a,'export',{id:mid})
+ const out=await simpleParser(Buffer.from(r.rawmail,'base64'))
+ assert.equal(out.to.value[0].address,'client@example.com')
+ assert.equal(out.inReplyTo,msg.messageId)
+ assert.equal(out.text.trim(),'周五送达');assert(out.attachments[0].content.equals(sample))
+ await sender.sendMail({...msg,messageId:undefined,inReplyTo:out.messageId,text:'谢谢'})
+ const updated=(await post(a,'read')).chats[0]
+ assert.equal(updated.id,chat.id);assert.equal(updated.messages.length,3)
+ await a.click('button[aria-label="新邮件"]')
+ await a.fill('dialog input[type=email]','client@example.com')
+ await a.fill('dialog input[placeholder="主题"]','New subject')
+ await a.setInputFiles('dialog input[type=file]','icon192.png')
+ await a.locator('dialog small').filter({hasText:'icon192.png'}).waitFor()
+ await a.fill('dialog textarea','local only');await a.click('dialog .options button')
+ await a.getByText('New subject').first().waitFor()
+ assert.equal((await post(a,'read')).chats[0].messages[0].delivery,'local')
+ assert.equal(await a.locator('.past').count(),2)
+ await a.click('.editProfile')
+ await a.locator('dialog input').first().fill('Ana Madrid')
+ await a.fill('dialog textarea','Account memo')
+ await a.click('dialog .confirm')
+ await a.getByText('Account memo',{exact:true}).waitFor()
+ assert.equal((await post(other,'read')).profiles.length,0)
+ await a.click('.list header button:first-of-type')
+ await a.locator('dialog input[type=checkbox]').first().check()
+ await a.click('dialog .confirm')
+ assert.equal(await a.locator('.row').count(),2)
+ await a.fill('.list input[type=search]','Ana sample.png')
+ assert.equal(await a.locator('.row').count(),1)
+ await a.click('aside nav:last-of-type button:nth-child(2)')
+ await a.waitForSelector('.timeline')
+ if(process.env.SNAPSHOTS){
+  await a.setViewportSize({width:390,height:844})
+  await a.screenshot({path:'TrendPhone.png'})
+ }
+ await a.click(process.env.SNAPSHOTS?'.pages footer button:last-child':'.profile')
+ if(process.env.SNAPSHOTS){
+   await a.screenshot({path:'LiveSettingsPhone.png'})
+   await a.setViewportSize({width:1440,height:900})
+ }
+ await a.click('[data-area="4"]');await a.getByText('生成测试来信').click()
+ await a.locator('.bubble').filter({hasText:'预计送达日期'}).waitFor()
+ assert.deepEqual(errors,[])
+ console.log('PASS SMTP inbound, duplicate, reference, EML, isolated export, compose')
+ }finally{await browser.close()}
+})()

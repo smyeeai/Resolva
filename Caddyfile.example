@@ -1,0 +1,6 @@
+# Configure a dedicated DNS name and run the backend with matching RESOLVA_ORIGIN.
+resolva.example.com {
+    reverse_proxy 127.0.0.1:4317 {
+        flush_interval -1
+    }
+}

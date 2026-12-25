@@ -1,0 +1,11 @@
+name: resolva-scan
+services:
+  clamd:
+    image: clamav/clamav:stable
+    ports:
+      - "127.0.0.1:53310:3310"
+    volumes:
+      - signatures:/var/lib/clamav
+    restart: unless-stopped
+volumes:
+  signatures:

@@ -1,0 +1,265 @@
+<div class="pages" v-if="page">
+<section v-if="page<8" class="gate">
+<div class="gatebar"><button class="brand" @click="go(0)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Resolva">
+<defs><linearGradient id="rv" x2=".85" y2="1"><stop stop-color="#766cff"/><stop offset="1" stop-color="#4334ce"/></linearGradient></defs>
+<rect width="64" height="64" rx="19" fill="url(#rv)"/>
+<path fill="#fff" d="M15 50V16h21a12 12 0 0 1 3.2 23.55L51 51H40L22 32h14a4 4 0 0 0 0-8H23v18Z"/>
+<path fill="#b4e7ff" d="M15 50l8-8h7l-8 8z"/>
+</svg>Resolva</button><select :aria-label="t(36)" v-model="locale"><option v-for="(l,i) in locales" :value="i">{{l}}</option></select></div>
+<form class="entrance" @submit.prevent="proceed">
+<div class="emblem"><i-c :n="['','LogIn','UserRoundPlus','Building2','MailCheck'][page]"></i-c></div>
+<h1>{{live&&recovery?x('找回密码'):t(45+page)}}</h1>
+<small v-if="!live">{{t(50)}}</small><small v-else-if="!identityEnabled&&(recovery||page===2)">{{x('验证邮箱未配置')}}</small><small v-if="live&&sent">{{x('请查收验证码，有效期 10 分钟')}}</small>
+<label v-if="page<=2">{{t(7)}}<input required type="email" v-model.trim="email" :readonly="live&&sent" placeholder="name@example.com" autocomplete="off"></label>
+<template v-if="live&&sent"><label>{{x('邮箱验证码')}}<input v-model="code" inputmode="numeric" maxlength="8" pattern="[0-9]{8}" required autocomplete="one-time-code"></label></template>
+<label v-if="live&&recovery&&sent">{{x('新密码')}}<input v-model="nextPassword" type="password" required minlength="10" maxlength="128" autocomplete="new-password" :placeholder="x('至少 10 位')"></label>
+<template v-if="live&&!recovery"><label>{{x('密码')}}<input v-model="password" required type="password" minlength="10" maxlength="128" :placeholder="x('至少 10 位')" :autocomplete="page===1?'current-password':'new-password'"></label><small v-if="invitation">{{x('加入团队 · 请使用受邀邮箱')}}</small><label v-if="page===2&&!invitation">{{t(52)}}<input required v-model.trim="company" maxlength="40"></label></template><template v-if="page===4"><small>{{email}}</small><label>{{t(51)}} · 123456<input required inputmode="numeric" pattern="123456" maxlength="6" v-model="pin" placeholder="123456"></label></template>
+<template v-if="page===3">
+<label>{{t(52)}}<input required maxlength="40" pattern=".*\S.*" v-model="company" placeholder="Northstar"></label>
+<label>{{t(5)}}<select v-model="channel"><option v-for="k in [6,7]" :value="k">{{t(k)}}</option></select></label>
+</template>
+<small v-if="live&&accountError" role="alert">{{accountError}}</small>
+<button class="primary" :disabled="live&&(busy||(recovery&&!identityEnabled))">{{live&&!sent&&(recovery||page===2&&identityEnabled)?x('发送验证码'):t(page===3?54:53)}}<i-c n="ArrowRight"></i-c></button>
+<button v-if="live&&sent" type="button" class="link" @click="issue">{{x('重新发送')}}</button>
+<button v-if="live&&page===1&&!recovery" type="button" class="link forgot" @click="clearAccount();recovery=true;password=''">{{x('找回密码')}}</button>
+<button v-if="live&&recovery" class="link" type="button" @click="go(1)">{{t(55)}}</button>
+<button v-else-if="!live||page!==1||!invitesOnly||invitation" class="link" type="button" @click="go(page===1?2:page===4?origin:1)">{{t(page===1?47:page===4?55:46)}}</button>
+</form><a v-if="live" href="/home" class="demo">Resolva ↗</a><button v-if="!live" class="demo" @click="go(0)">{{t(56)}} →</button>
+</section>
+<div class="view" v-else :key="page">
+<div class="wrap">
+<div class="title"><div><small>{{org}}</small><h1>{{t(page)}}</h1></div>
+<select v-if="page!==10" v-model="source" :aria-label="t(5)"><option :value="0">{{t(57)}}</option><option v-for="k in [6,7]" :value="k">{{t(k)}}</option></select></div>
+<small class="historyProgress" role="status" v-if="live&&loadingHistory">{{x('正在加载历史，数量仍在更新')}} · {{people.length}}</small><template v-if="page===8">
+<label class="search"><i-c n="Search"></i-c><input v-model="query" type="search" :placeholder="t(58)"></label>
+<div class="group">
+<button class="contact" v-for="c in directory" :key="c.id" @click="pick(0);choose(c)">
+<avatar :idx="c.id" :name="c.name"></avatar><span><strong>{{c.name}}</strong><small>{{c.email}}</small></span>
+<span class="meta">{{c.city}}<small>{{c.lang}}</small></span><span class="meta">{{c.owner||t(2)}}<small>{{t(c.mail?7:6)}}</small></span>
+<span class="status"><b :class="'s'+c.state"></b>{{t(12+c.state)}}</span><i-c n="ChevronRight"></i-c></button>
+<p v-if="!directory.length">{{t(32)}}</p></div></template>
+<template v-if="page===9">
+<div class="group timeline" v-if="live">
+<div class="period"><strong>{{x('首次来询')}} · {{trend.total}}</strong><select v-model="period" aria-label="Period"><option v-for="d in [7,14,30]" :value="d">{{d}} {{x('天')}}</option></select></div>
+<div class="plot"><div v-for="d in trend.rows" :title="d.key+' · '+d.count"><small v-if="d.count">{{d.count}}</small><i :style="{height:Math.max(2,d.count/trend.max*92)+'px'}"></i></div></div>
+<div class="period"><small>{{trend.rows[0].key}}</small><small>{{trend.rows.at(-1).key}}</small></div>
+<div class="period response"><span>{{x('聊天首次回复中位数')}} · {{trend.n}}</span><strong>{{trend.median}}</strong></div></div>
+<div v-if="live&&scores.length" class="rating">{{x('满意度')}} · ★ {{(scores.reduce((s,v)=>s+v,0)/scores.length).toFixed(1)}} / 5 ({{scores.length}})</div><div class="group overview"><div><small>{{t(59)}}</small><strong>{{scope.length}}</strong></div>
+<div class="stripe"><span v-for="k in [0,1,2,3]" :class="'s'+k" :style="{flex:amount(k)}"></span></div>
+<div class="metrics"><button v-for="k in [0,1,2,3]" @click="drill(k)"><span><b :class="'s'+k"></b>{{t(12+k)}}</span><strong>{{amount(k)}}</strong></button></div></div>
+<h2>{{t(39)}}</h2><div class="group">
+<button class="bar" v-for="a in agents" @click="drill(null,a)"><span>{{a||t(2)}}</span><div><div :style="{width:assigned(a)/scope.length*100+'%'}"></div></div><strong>{{assigned(a)}}</strong><i-c n="ChevronRight"></i-c></button></div>
+</template>
+<template v-if="page===10">
+<nav v-if="live" class="categories"><button v-for="(name,k) in [t(48),x('团队成员'),t(33)+' · '+x('帮助中心'),t(6),t(7)+' · AI',...(admin?[x('操作日志')]:[])]" :data-area="k" :aria-pressed="sectionId===k" :class="{active:sectionId===k}" @click="sectionId=k;if(k===5)logs()">{{name}}</button></nav>
+<section v-show="!live||sectionId===0"><h2>{{t(48)}}</h2><div class="group">
+<label>{{t(52)}}<input :disabled="live&&!admin" v-model="company" maxlength="40" placeholder="Northstar" @change="saveOrg"></label>
+<label>{{t(36)}}<select v-model="locale"><option v-for="(l,i) in locales" :value="i">{{l}}</option></select></label>
+<label v-if="!live">{{t(23)}}<input type="checkbox" v-model="translate"></label></div>
+</section><section v-show="!live||sectionId===0"><h2>{{t(5)}}</h2><div class="group">
+<a class="liveLink" v-if="live" :href="link" target="_blank" rel="noopener">{{t(45)}} ↗</a><button v-else class="widgetBtn" @click="show(45)"><i-c n="MessagesSquare"></i-c>{{t(45)}} · ES<i-c n="ChevronRight"></i-c></button>
+<button @click="show(31)"><i-c n="Mail"></i-c>{{t(31)}}<i-c n="ChevronRight"></i-c></button></div>
+</section><template v-if="live">
+<section v-show="sectionId===0">
+<h2>{{x('我的账号')}}</h2><div class="group integration accountPane"><div>
+<div class="member"><span>{{me}}<small>{{x(verified?'已验证':'未验证')}}</small></span>
+<button v-if="!verified&&identityEnabled" class="verify" @click="issue">{{x('发送验证码')}}</button></div>
+<small v-if="!identityEnabled&&!verified">{{x('验证邮箱未配置')}}</small><small v-if="admin&&!identityEnabled">{{x('在电子邮件设置中配置验证码邮箱')}}</small>
+<form v-if="sent&&!verified" @submit.prevent="verifyAccount"><input v-model="code" inputmode="numeric" maxlength="8" pattern="[0-9]{8}" required :placeholder="x('邮箱验证码')"><button>{{t(53)}}</button></form>
+<button @click="changing?clearAccount():changing=true">{{changing?t(29):x('修改密码')}}</button>
+<form v-if="changing" @submit.prevent="reset"><input required type="password" autocomplete="current-password" :placeholder="x('当前密码')" v-model="current"><input type="password" required minlength="10" maxlength="128" autocomplete="new-password" :placeholder="x('新密码')" v-model="nextPassword"><button>{{x('修改密码')}}</button></form>
+<small role="alert">{{accountError}}</small></div></div>
+<h2>{{x('消息提醒')}}</h2><div class="group">
+<label>{{x('声音提醒')}}<input type="checkbox" v-model="sound" @change="storePrefs();if(sound)chime()"></label>
+<label>{{x('桌面通知')}}<input type="checkbox" v-model="desktop" @change="toggleDesktop"></label></div>
+<div class="group integration"><div class="member"><button @click="install">{{x('安装应用')}}</button><button @click="subscribe">{{x('后台推送')}} · {{webPush?'ON':'OFF'}}</button></div><small v-if="installHelp">{{x('请在浏览器菜单中选择添加到主屏幕。')}}</small></div>
+</section><section v-show="sectionId===1"><template v-if="admin"><h2>{{x('自动分配')}}</h2><div class="group integration">
+<label>{{x('优先分给待办最少的成员')}}<input type="checkbox" v-model="routing"></label>
+<label>{{x('超时分钟数，0 关闭')}}<input type="number" min="0" max="1440" v-model.number="sla"></label>
+<button @click="service('rules',{routing,sla})">{{x('保存设置')}}</button></div></template>
+</section><section v-show="sectionId===2"><h2 ref="library">{{t(33)}} · {{x('帮助中心')}}</h2>
+<div class="group integration">
+<div v-if="admin"><select :disabled="!!entry.id" v-model="entry.public"><option :value="false">{{t(33)}}</option><option :value="true">{{x('公开文章')}}</option></select>
+<select v-model="entry.locale"><option v-for="(l,i) in locales" :value="i">{{l}}</option></select>
+<input class="entryTitle" v-model="entry.title" maxlength="90" :placeholder="t(42)"><textarea maxlength="4000" v-model="entry.body" :placeholder="x('正文')"></textarea>
+<div class="member"><button :disabled="busy||!entry.body.trim()||!entry.title.trim()" @click="saveEntry">{{entry.public?x('发布文章'):x('保存设置')}}</button><button v-if="entry.id" @click="entryReset">{{t(29)}}</button></div></div>
+<div v-for="item in library" class="member"><span>{{item.title}}<small>{{item.public?x('公开文章'):t(33)}} · {{locales[item.locale]}}</small></span><template v-if="admin"><button @click="entry={...item}">{{x('编辑')}}</button><button @click="removeItem(item)">{{x('删除')}}</button></template></div>
+</div>
+</section><section v-show="sectionId===3"><h2>{{x('网站聊天组件')}}</h2>
+<div class="group integration" v-if="admin">
+<label>{{x('品牌名称')}}<input maxlength="50" :placeholder="org" v-model="brand.name" @input="brandDirty=true"></label>
+<label>{{x('主题颜色')}}<input type="color" v-model="brand.color" @input="brandDirty=true"></label>
+<div><small>{{x('欢迎语')}}</small><textarea v-model="brand.welcome" maxlength="220" @input="brandDirty=true" :aria-label="x('欢迎语')"></textarea>
+<button :disabled="busy" @click="service('brand',brand)">{{x('保存设置')}}</button></div></div>
+<div class="group integration"><a class="liveLink" :href="preview" target="_blank" rel="noopener">{{x('预览网站浮窗')}} ↗</a>
+<div><small>{{x('将代码放入网站 HTML。当前仅本机可访问，跨站点时会打开独立聊天窗口。')}}</small>
+<textarea readonly :aria-label="x('组件代码')" :value="embed" @focus="$event.target.select()"></textarea>
+<button @click="copyText(embed)">{{x('复制嵌入代码')}}</button></div></div>
+</section><section v-if="admin&&sectionId===5">
+<h2>{{x('试运行检查')}}</h2>
+<div class="group integration" v-if="readiness"><div>
+<div class="member" v-for="item in readinessRows" :key="item.key">
+<span>{{item.label}}</span><small>{{item.status}}</small>
+</div>
+<small>{{x('配置检查通过后仍需验证实际邮件和手机访问')}}</small>
+<button @click="logs()">{{x('刷新')}}</button>
+</div></div>
+<h2>{{x('本机备份清单')}}</h2><div class="group integration"><div v-if="backupFiles">
+<small>{{x('备份副本')}} · {{backup?.copyEnabled?(backup.copy?x(backup.copy.state==='passed'?'校验通过':'校验失败')+' · '+new Date(backup.copy.finished).toLocaleString():x('待验证')):x('未配置')}}</small>
+<small>{{x('备份副本')}} · {{backup?.copyEnabled?(backup.copy?x(backup.copy.state==='passed'?'校验通过':'校验失败')+' · '+new Date(backup.copy.finished).toLocaleString():x('待验证')):x('未配置')}}</small>
+<label>{{x('备份保留天数')}}<input type="number" min="1" max="3650" v-model.number="backupDays"></label>
+<button @click="backupInventory">{{x('预览到期范围')}}</button>
+<template v-if="!backupFiles.disabled">
+<small>{{backupFiles.count}} {{x('份备份')}} · {{(backupFiles.bytes/1048576).toFixed(1)}} MiB · {{x('到期')}} {{backupFiles.expired}}</small>
+<div class="member" v-for="file in backupFiles.files" :key="file.name">
+<span>{{new Date(file.modified).toLocaleString()}}<small>{{file.name}}</small></span>
+<small>{{(file.bytes/1048576).toFixed(1)}} MiB · {{file.expired?x('到期'):x('期限内')}}</small>
+<button :disabled="backupVerifying||backupFiles.verification?.state==='running'" @click="verifyBackup(file.name)">{{x('校验恢复')}}</button>
+<small v-if="backupFiles.verification?.name===file.name" role="status">{{x(({running:'校验中',passed:'校验通过',failed:'校验失败'})[backupFiles.verification.state]||'待验证')}}</small>
+<small v-else-if="file.check" role="status">{{x(file.check.state==='passed'?'校验通过':'校验失败')}} · {{new Date(file.check.finished).toLocaleString()}}</small>
+</div>
+<small>{{x('最多显示最近 100 份备份。预览不会删除文件。')}}</small>
+</template>
+<small v-else>{{x('未配置')}}</small>
+</div></div>
+<h2>{{x('数据保留期限')}}</h2>
+<div class="group integration"><div>
+<label>{{x('保留天数')}}<input type="number" min="1" max="3650" v-model.number="retentionDays" @input="retentionPreview=null"></label>
+<small>{{x('按已解决会话的最后活动时间预览')}}</small>
+<div class="member"><button @click="previewRetention();retentionListed=false">{{x('预览到期范围')}}</button><button @click="saveRetention">{{x('保存设置')}}</button></div>
+<small v-if="retentionPreview" role="status">{{t(59)}} {{retentionPreview.conversations}} · {{t(34)}} {{retentionPreview.files}}</small>
+<button @click="retentionList()">{{x('查看到期会话')}}</button>
+<button @click="exportRetention">{{x('导出到期清单')}} · CSV</button>
+<div v-if="retentionListed">
+<div v-for="c in retentionRows" :key="c.id" class="member">
+<button class="contact" @click="reviewRetention(c.id)">
+<span>#{{c.id}} · {{c.name}}<small>{{c.subject}} · {{new Date(c.latest).toLocaleDateString()}}</small>
+<small v-if="c.reviewed">{{x('已审查')}} · {{new Date(Number(c.reviewed)).toLocaleDateString()}}</small></span>
+<i-c n="ChevronRight"></i-c></button>
+<button @click="beginRetentionNote(c)">{{x('记录保留原因')}}</button>
+</div>
+<form v-if="reviewTarget" class="mailSetup" @submit.prevent="saveRetentionNote">
+<strong>#{{reviewTarget.id}}</strong><textarea v-model="reviewNote" maxlength="500" required :placeholder="x('保留原因')"></textarea>
+<button class="confirm">{{x('保存设置')}}</button><button type="button" @click="reviewTarget=null">{{t(29)}}</button>
+</form>
+<small v-if="!retentionRows.length">{{t(32)}}</small>
+<button v-if="retentionNext" @click="retentionList(true)">{{x('更多')}}</button>
+</div>
+<small>{{x('保存期限不会自动删除数据')}}</small>
+</div></div>
+<h2>{{x('运行状态')}}</h2><div class="group integration" v-if="runtimeInfo"><div>
+<div class="member"><span>{{x('运行时间')}}</span><strong>{{runtimeInfo.uptimeSeconds}} s</strong></div>
+<div class="member"><span>{{x('请求次数')}}</span><strong>{{runtimeInfo.requests}}</strong></div>
+<div class="member"><span>{{x('服务错误')}}</span><strong>{{runtimeInfo.errors}}</strong></div>
+<div class="member"><span>P95 · {{x('最近 200 次请求')}}</span><strong>{{runtimeInfo.p95ms}} ms</strong></div>
+<div class="member"><span>{{x('内存')}}</span><strong>{{runtimeInfo.memoryMiB}} MiB</strong></div>
+<div class="member"><span>{{x('磁盘可用空间')}}</span><strong>{{runtimeInfo.disk?.unavailable?'—':runtimeInfo.disk?.freeGiB+' / '+runtimeInfo.disk?.totalGiB+' GiB'}}</strong></div>
+<small v-if="runtimeInfo.disk?.low" role="alert">{{x('磁盘剩余空间低于 1 GiB')}}</small>
+<h3>{{x('内存采样')}}</h3>
+<small>{{x('采样记录最多保留 7 天')}} <span v-if="runtimeInfo.memoryHistoryError" role="alert">{{x('操作失败')}}</span></small>
+<label class="memoryRange">{{x('时间范围')}}
+<select v-model.number="memoryDays"><option :value="1">24 h</option><option :value="3">3 {{x('天')}}</option><option :value="7">7 {{x('天')}}</option></select></label>
+<div class="memorySample"><small>RSS {{memoryDelta(runtimeInfo.memoryHistory,'rss')}}</small><small>{{x('堆使用')}} {{memoryDelta(runtimeInfo.memoryHistory,'heapUsed')}}</small></div>
+<div v-if="memoryPlot(runtimeInfo.memoryHistory)" class="memoryChart">
+<svg viewBox="0 0 600 120" role="img" :aria-label="x('内存趋势')">
+<path d="M8 8H592 M8 60H592 M8 112H592" fill="none" stroke="var(--line)" stroke-width="1"/>
+<polyline :points="memoryPlot(runtimeInfo.memoryHistory).rss" fill="none" stroke="#547c95" stroke-width="2"/>
+<polyline :points="memoryPlot(runtimeInfo.memoryHistory).heap" fill="none" stroke="var(--accent)" stroke-width="2"/>
+</svg>
+<small><i class="rssKey"></i>RSS · <i class="heapKey"></i>{{x('堆使用')}} · {{memoryPlot(runtimeInfo.memoryHistory).min}}–{{memoryPlot(runtimeInfo.memoryHistory).max}} MiB</small>
+</div>
+<small v-else>{{x('采样数据不足')}}</small>
+<button @click="exportMemory">{{x('导出内存采样')}} · CSV</button>
+<div v-for="sample in memoryRange(runtimeInfo.memoryHistory||runtimeInfo.memorySamples).slice(-10).reverse()" class="memorySample">
+<small>{{new Date(sample.at).toLocaleTimeString()}}</small>
+<small>RSS {{sample.rss}} MiB</small>
+<small>{{x('堆使用')}} {{sample.heapUsed}} / {{sample.heapTotal}} MiB</small>
+<small>{{x('外部内存')}} {{sample.external}} MiB · Buffer {{sample.buffers}} MiB</small>
+</div>
+<div v-for="(task,name) in runtimeInfo.tasks"><small>{{name}} · {{task.failed?x('操作失败'):task.success?new Date(task.success).toLocaleString():'—'}}</small></div>
+</div></div><h2>{{x('备份校验')}}</h2><div class="group integration"><div>{{backup?.verified?new Date(backup.verified).toLocaleString():x('未配置')}}<small v-if="backup?.failed" role="alert">{{x('操作失败')}}</small></div></div>
+<h2>{{x('操作日志')}}</h2><div class="group integration">
+<button @click="logs()">{{x('刷新')}}</button>
+<div v-for="v in opsLog" :key="v.id" class="member"><span>{{logLabel(v.action)}} {{v.target?'#'+v.target:''}}<small>{{v.email}}</small></span><small>{{new Date(v.created).toLocaleString()}}</small></div>
+<button v-if="opsLog.length&&opsLog.length%40===0" @click="logs(true)">{{x('更多')}}</button></div></section>
+<section v-show="sectionId===4"><h2>{{x('外部邮箱')}}</h2>
+<div class="group integration"><div>
+<code>{{services.address||x('未配置')}}</code>
+<template v-if="admin">
+<div class="acceptanceList">
+<strong>{{x('邮箱验收记录')}}</strong>
+<div v-for="(label,key) in {connected:x('连接通过'),sent:x('邮件服务器已受理，请查收并检查垃圾邮件'),received:x('已在客服收件箱找到测试邮件'),imported:x('测试邮件已进入会话')}" :key="key">
+<span>{{label}}</span><small>{{mailAcceptance?.[key]?new Date(Number(mailAcceptance[key])).toLocaleString():x('待验证')}}</small>
+</div></div>
+<div v-if="services.address" class="mailTrial">
+<span>{{me}}</span>
+<button :disabled="mailTesting" @click="testMail">{{x('发送测试邮件给自己')}}</button>
+<button :disabled="mailTesting" @click="testInbox">{{x('发送测试邮件到客服邮箱')}}</button>
+<small v-if="mailTrial?.accepted">{{mailTrial.address}}</small>
+<small v-if="mailTrial" role="status">{{mailTrial.error||x('邮件服务器已受理，请查收并检查垃圾邮件')}}</small>
+<button v-if="mailTrial?.accepted" :disabled="mailTesting" @click="checkReceipt">{{x('检查客服收件箱')}}</button>
+<button v-if="mailTrial?.accepted" :disabled="mailTesting" @click="importTrial">{{x('验证入库')}}</button>
+<small v-if="mailTrial?.accepted&&mailTrial.address?.toLowerCase()!==services.address?.toLowerCase()">{{x('测试邮件发往管理员邮箱，收件箱检查仅适用于两个地址相同的情况')}}</small>
+<small v-if="receiptResult" role="status">{{receiptResult}}</small>
+</div>
+<button :disabled="busy||mailTesting" @click="mailEditing?closeMailForm():editMail()">{{mailEditing?t(29):x('配置客服邮箱')}}</button>
+<form v-if="mailEditing" class="mailSetup" @submit.prevent="saveMail">
+<label>{{t(7)}}<input required type="email" maxlength="254" v-model.trim="mailForm.address" autocomplete="off"></label>
+<label>{{x('登录账号')}}<input maxlength="254" v-model.trim="mailForm.user" :placeholder="mailForm.address" autocomplete="off"></label>
+<label>IMAP · {{x('服务器')}}<input required v-model.trim="mailForm.imapHost" maxlength="254" placeholder="imap.example.com"></label>
+<small>IMAP · TLS · 993</small>
+<label>SMTP · {{x('服务器')}}<input required v-model.trim="mailForm.smtpHost" maxlength="254" placeholder="smtp.example.com"></label>
+<label>SMTP · {{x('端口')}}<select v-model.number="mailForm.smtpPort"><option :value="465">465 · TLS</option><option :value="587">587 · STARTTLS</option></select></label>
+<label>{{x('应用密码')}}<input type="password" maxlength="1024" v-model="mailForm.password" :required="!mailHasPassword" :placeholder="mailHasPassword?x('留空保留现有密码'):''" autocomplete="new-password"></label>
+<small>{{x('仅检测连接，不发送邮件；两项通过后保存')}}</small>
+<button class="confirm" :disabled="mailTesting">{{x(mailTesting?'检测中':'检测并保存')}}</button>
+<div class="mailResult" v-if="mailResult" role="status">
+<template v-if="!mailResult.error"><div v-for="protocol in ['imap','smtp']"><strong>{{protocol.toUpperCase()}}</strong> · {{mailResult[protocol].ok?x('连接通过'):mailReason(mailResult[protocol].reason)}}</div>
+<small>{{x(mailResult.saved?'配置已保存':'未保存，请核对后重新检测')}}</small></template>
+<small v-else>{{mailResult.error}}</small></div>
+</form>
+<label v-if="services.address||mailJob.enabled">{{x('每 5 分钟收信')}}<input type="checkbox" :checked="mailJob.enabled" :disabled="busy" @change="service('autosync',{enabled:$event.target.checked})"></label>
+<small v-if="mailJob.checked">{{new Date(Number(mailJob.checked)).toLocaleString()}} · {{mailJob.failed?x('收信失败'):x('新增')+' '+mailJob.added+' · '+x('跳过')+' '+mailJob.skipped}}</small>
+<small>IMAP · SMTP</small>
+
+<code v-if="!services.ai">.\configure-local.ps1 -Workspace {{services.key}} -Service ai</code>
+<button v-if="services.address" @click="service('pull')" :disabled="busy">{{x('同步最近 20 封')}}</button><small>{{pullResult}}</small></template>
+<small>AI · {{services.ai?x('已配置'):x('未配置')}}</small>
+</div></div>
+<h2>{{x('账号验证码邮箱')}}</h2><div class="group integration"><div>
+<small>{{x('用于注册验证和找回密码')}}</small>
+<div v-if="admin&&identityEnabled" class="mailTrial">
+<span>{{me}}</span>
+<button type="button" :disabled="senderTesting" @click="testSender">{{x('发送测试邮件给自己')}}</button>
+<small v-if="senderTrial" role="status">{{senderTrial.error||x('邮件服务器已受理，请查收并检查垃圾邮件')}}</small>
+</div>
+<button v-if="admin" :disabled="busy||senderTesting" @click="senderEditing?closeSender():editSender()">{{senderEditing?t(29):x('配置验证码邮箱')}}</button>
+<form v-if="senderEditing" class="mailSetup" @submit.prevent="saveSender">
+<label>{{t(7)}}<input type="email" required maxlength="254" autocomplete="off" v-model.trim="senderForm.address"></label>
+<label>{{x('登录账号')}}<input maxlength="254" autocomplete="off" v-model.trim="senderForm.user" :placeholder="senderForm.address"></label>
+<label>SMTP · {{x('服务器')}}<input required maxlength="254" v-model.trim="senderForm.smtpHost" placeholder="smtp.example.com"></label>
+<label>SMTP · {{x('端口')}}<select v-model.number="senderForm.smtpPort"><option :value="465">465 · TLS</option><option :value="587">587 · STARTTLS</option></select></label>
+<label>{{x('应用密码')}}<input type="password" maxlength="1024" autocomplete="new-password" v-model="senderForm.password" :required="!senderHasPassword" :placeholder="senderHasPassword?x('留空保留现有密码'):''"></label>
+<small>{{x('仅检测连接，不发送邮件；通过后保存')}}</small>
+<button class="confirm" :disabled="senderTesting">{{x(senderTesting?'检测中':'检测并保存')}}</button>
+<div class="mailResult" role="status" v-if="senderResult"><small v-if="senderResult.error">{{senderResult.error}}</small><template v-else>
+<div>SMTP · {{senderResult.smtp.ok?x('连接通过'):mailReason(senderResult.smtp.reason)}}</div><small>{{x(senderResult.saved?'配置已保存':'未保存，请核对后重新检测')}}</small></template></div>
+</form></div></div>
+<h2>{{x('本地邮箱')}}</h2><div class="group integration"><div><small>SMTP · 127.0.0.1:{{smtpPort}} · {{t(34)}} ≤ 3 MiB</small>
+<code>{{inbox}}</code><button @click="copyText(inbox)">{{x('复制收件地址')}}</button><button v-if="admin" :disabled="busy" @click="sample">{{x('生成测试来信')}}</button>
+<small>{{x('邮件先保存在本机，管理员确认后才可外发。')}}</small></div></div>
+</section><section v-show="sectionId===1"><h2>{{x('团队成员')}}</h2><div class="group integration">
+<div class="teamSummary" v-if="admin"><span>{{x('启用')}} <b>{{members.filter(m=>m.active).length}}</b></span><span>{{x('已停用')}} <b>{{members.filter(m=>!m.active).length}}</b></span><span>{{x('等待加入')}} <b>{{invites.length}}</b></span></div>
+<div class="member" v-for="m in members" :key="m.id"><span>{{m.email}}<small>{{m===members[0]?x('管理员'):m.active?x('客服'):x('已停用')}}</small><small v-if="admin">{{x(m.verified?'已验证':'未验证')}} · {{t(12)}} {{people.filter(c=>c.assignee===m.id&&c.state===0).length}}<br>{{x('上次登录')}} · {{m.last_login?new Date(m.last_login).toLocaleString():'—'}}</small></span>
+<button v-if="admin&&m!==members[0]" @click="manage('member',{id:m.id,active:!m.active})">{{m.active?x('停用'):x('启用')}}</button></div>
+<template v-if="admin">
+<div class="member" v-for="v in invites"><span>{{v.email}}<small>{{x('等待加入')}}</small></span><button @click="manage('cancel',{email:v.email})">{{x('撤销')}}</button></div>
+<div><form class="member" @submit.prevent="manage('invite',{email:inviteEmail})"><input class="inviteEmail" type="email" v-model.trim="inviteEmail" required :placeholder="x('新成员邮箱')"><button>{{x('生成邀请链接')}}</button></form>
+<small>{{x('仅限未注册邮箱，链接 24 小时内有效，只使用一次。停用成员后，其会话恢复为未分配。')}}</small>
+<template v-if="inviteLink"><textarea :aria-label="x('邀请链接')" readonly :value="inviteLink" @focus="$event.target.select()"></textarea><button @click="copyText(inviteLink)">{{x('复制邀请链接')}}</button></template></div>
+</template></div></section></template>
+<button class="link" v-if="live" @click="logout">{{x('退出登录')}}</button><template v-else><h2>{{t(60)}}</h2><div class="group"><button v-for="k in [1,2,3]" @click="go(k)"><i-c :n="['','LogIn','UserRoundPlus','Building2'][k]"></i-c>{{t(45+k)}}<i-c n="ChevronRight"></i-c></button></div>
+</template></template>
+</div></div>
+<footer v-if="page>=8"><button  :class="{on:page===(k?k+7:0)}" v-for="(i,k) in ['Inbox','ContactRound','ChartNoAxesColumn','Settings2']" @click="k?go(7+k):live?returnInbox():pick(0)"><i-c :n="i"></i-c>{{t(k?7+k:0)}}</button></footer>
+</div>

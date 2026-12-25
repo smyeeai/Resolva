@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-Hans"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Resolva</title><link rel="icon" href="brand.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#151622;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+header,footer,nav,.mark,.switch,.actions{display:flex;align-items:center;gap:20px}header,footer{width:min(1160px,92%);margin:auto;justify-content:space-between;min-height:76px}
+a{color:inherit;text-decoration:none}a:hover{color:#504be0}button,select{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;min-height:44px}
+.mark{gap:10px;font-weight:700;letter-spacing:-.8px;font-size:1.4rem}.mark img{width:35px}nav,select{font-size:.9rem}nav a{font-weight:600}
+main{text-align:center;overflow:hidden}h1,h2{letter-spacing:-.045em;line-height:1.17;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.5rem,5.4vw,5.5rem);max-width:16em;margin:0 auto;padding:0 .25em}h1 span{color:#514ce4}p{color:#545971;text-wrap:pretty}
+.intro{padding:clamp(40px,7vh,100px) 12px 18px}.intro p{max-width:34em;margin:22px auto 28px;font-size:clamp(1rem,1.6vw,1.28rem)}
+.actions,.switch{justify-content:center}.actions{gap:25px;flex-wrap:wrap;font-size:1rem}.actions a{color:#4540c7;font-weight:550}
+.actions .cta{background:#504be0;color:white;padding:12px 27px;border-radius:32px}.actions .cta:hover{background:#3835c2}
+.scene{width:min(1240px,94%);margin:24px auto 70px;padding:26px 6% 0;border-radius:38px;overflow:hidden;background:radial-gradient(ellipse at 85% 23%,#d9f6ff,transparent 58%),radial-gradient(ellipse at 20% 70%,#b5b2fa,transparent 62%),linear-gradient(140deg,#eeeefe,#e0d8fd);box-shadow:inset 0 0 0 1px #27266a08}
+.switch{margin:0 auto 24px;background:#ffffff90;border-radius:30px;width:max-content;max-width:100%;gap:0;padding:4px}
+.switch button{padding:0 21px;border-radius:30px;color:#464a60;font-size:.9rem}.switch [aria-pressed=true]{background:white;box-shadow:0 2px 6px #25286919;color:#242038;font-weight:600}
+.scene img{display:block;width:100%;margin:auto;border-radius:18px 18px 0 0;box-shadow:0 22px 65px #20236142;outline:1px solid #16163b15}
+.scene img.phone{width:min(100%,360px);border-radius:30px 30px 0 0;border:7px solid #282831;border-bottom:0}
+#flow{max-width:1040px;margin:60px auto 92px;padding:0 22px}h2{font-size:clamp(1.94rem,3.8vw,3.2rem)}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:36px;text-align:left;margin-top:45px}
+article{border-top:1px solid #dfe0e9;padding-top:20px}article b{color:#504be0;font-size:.9rem;font-variant-numeric:tabular-nums}h3{font-size:1.3rem;margin:12px 0 4px}article p{margin:0}
+footer{border-top:1px solid #e4e5eb;color:#555a70;font-size:.85rem}
+@media(max-width:700px){.steps{grid-template-columns:1fr;gap:24px;margin-top:30px}.scene{padding:16px 4% 0;border-radius:24px;margin-bottom:46px}.scene img.phone{width:85%}.mark{font-size:1.15rem;gap:6px}.mark img{width:29px}nav{gap:10px}select{max-width:100px}.intro p{margin:20px 16px 24px}.actions{gap:16px}.actions .cta{padding:11px 18px}header{min-height:64px}h1{font-size:clamp(2rem,8vw,3rem)}.switch button{padding:0 16px}#flow{margin:40px auto}.scene img{border-radius:8px 8px 0 0}}
+@media(prefers-color-scheme:dark){body{background:#13141b;color:#f5f6fd;color-scheme:dark}p,footer{color:#bfc0d0}h1 span,.actions a,article b{color:#adaaff}.scene{background:linear-gradient(140deg,#434278,#233b62)}article,footer{border-color:#383943}}
+</style></head>
+<body><header><a href="#top" class="mark"><img src="brand.svg" alt="">Resolva</a><nav><select aria-label="Language"></select><a data-key="0" href="/#login"></a></nav></header>
+<main id="top"><section class="intro"><h1><span data-key="1"></span><br><strong data-key="2"></strong></h1>
+<p data-key="3"></p><div class="actions"><a class="cta" href="/#inbox" data-key="4"></a><a href="#flow"><span data-key="5"></span> ↓</a></div></section>
+<section class="scene"><div class="switch"><button data-key="6"></button><button data-key="7"></button></div><img id="product" alt="Resolva"></section>
+<section id="flow"><h2 data-key="8"></h2><div class="steps"><article><b>01</b><h3 data-key="9"></h3><p data-key="10"></p></article><article><b>02</b><h3 data-key="11"></h3><p data-key="12"></p></article><article><b>03</b><h3 data-key="13"></h3><p data-key="14"></p></article></div></section></main>
+<footer><span>© Resolva</span><a href="/#inbox" data-key="4"></a></footer>
+<script>
+const langs=['简体中文','English','Español','Français','Deutsch','Português','繁體中文','日本語','한국어']
+const copy=[
+'登录|每一次咨询，|都有下文。|在同一个收件箱处理聊天和邮件，和同事一起跟进客户问题。|进入工作台|了解工作流程|电脑端|手机端|从第一条消息到解决问题|找到待办|按负责人、状态和最近活动日期筛选会话，优先处理超时咨询。|一起回复|用内部备注交接背景，插入团队常用的多语言回复，再按客户情况修改。|按时跟进|给需要查证的问题设置提醒。客户提前回复时，会话自动回到待办。',
+'Sign in|Every inquiry|gets a follow-up.|Handle website chat and email in one inbox. Share context with your team and keep track of open questions.|Open workspace|How it works|Desktop|Mobile|From first message to resolution|Find open work|Filter by owner and status. Check overdue conversations first.|Reply together|Leave private notes and adapt saved replies in your customer’s language.|Follow up|Set a reminder. An earlier customer reply returns the conversation to your queue.',
+'Entrar|Cada consulta|tiene seguimiento.|Gestiona el chat y el correo en una bandeja compartida con tu equipo.|Abrir espacio|Cómo funciona|Ordenador|Móvil|Del mensaje a la solución|Organiza|Filtra por agente y estado. Prioriza las consultas atrasadas.|Colabora|Añade notas privadas y adapta las respuestas guardadas.|Haz seguimiento|Programa avisos. Una nueva respuesta reactiva la conversación.',
+'Connexion|Chaque demande|a une suite.|Réunissez chat et e-mails dans une boîte partagée avec votre équipe.|Ouvrir l’espace|Fonctionnement|Ordinateur|Mobile|Du message à la résolution|Organiser|Filtrez par agent et statut. Priorisez les retards.|Collaborer|Ajoutez des notes privées et adaptez vos réponses enregistrées.|Suivre|Planifiez un rappel. Une nouvelle réponse réactive la conversation.',
+'Anmelden|Jede Anfrage|bleibt im Blick.|Bearbeiten Sie Chat und E-Mail gemeinsam im Team in einem Posteingang.|Zum Arbeitsbereich|So geht’s|Desktop|Mobil|Von der Frage zur Lösung|Sortieren|Nach Person und Status filtern. Überfälliges zuerst bearbeiten.|Zusammenarbeiten|Interne Notizen teilen und Vorlagen anpassen.|Nachfassen|Erinnerungen setzen. Antworten öffnen den Vorgang erneut.',
+'Entrar|Cada conversa|tem continuidade.|Gerencie chat e e-mail com a equipe em uma caixa de entrada compartilhada.|Abrir espaço|Como funciona|Computador|Celular|Da mensagem à solução|Organize|Filtre por agente e estado. Priorize atrasos.|Colabore|Adicione notas privadas e personalize respostas salvas.|Acompanhe|Agende lembretes. Novas respostas reabrem a conversa.',
+'登入|每一次諮詢，|都有下文。|在同一個收件匣處理網站聊天和郵件。和同事一起回覆客戶，追蹤尚未解決的問題。|進入工作台|瞭解流程|電腦版|手機版|從第一則訊息到解決問題|找到待辦|依負責人和狀態篩選，優先處理逾時諮詢。|一起回覆|透過內部備註交接，套用多語言範本。|按時追蹤|設定提醒。客戶提前回覆時，對話會回到待辦。',
+'ログイン|すべての相談を|解決まで。|チャットとメールを一つの受信箱で管理し、チームで対応できます。|受信箱を開く|使い方|パソコン|スマホ|問い合わせから解決まで|整理する|担当者と状態で絞り込み、期限超過を優先します。|協力する|社内メモで引き継ぎ、多言語の定型文を編集できます。|フォローする|リマインダーを設定。返信が来たら未対応に戻ります。',
+'로그인|모든 문의를|해결할 때까지.|웹 채팅과 이메일을 한곳에서 관리하고 팀과 함께 답변하세요.|작업 공간 열기|사용 방법|데스크톱|모바일|첫 문의부터 해결까지|정리하기|담당자와 상태로 필터링하고 지연된 문의를 먼저 확인하세요.|협업하기|내부 메모로 인계하고 다국어 답변을 수정하세요.|후속 조치|알림을 설정하세요. 답장이 오면 대화가 다시 열립니다.'
+]
+const select=document.querySelector('select'),codes=['zh-Hans','en','es','fr','de','pt','zh-Hant','ja','ko']
+langs.forEach((l,i)=>select.add(new Option(l,i)))
+function change(i){
+ const t=copy[i].split('|')
+ document.documentElement.lang=codes[i];document.title='Resolva · '+t[1]+' '+t[2]
+ document.querySelectorAll('[data-key]').forEach(el=>el.textContent=t[el.dataset.key])
+ select.value=i
+}
+change(Number(localStorage.getItem('resolvaHome'))||0)
+select.onchange=()=>{change(+select.value);localStorage.setItem('resolvaHome',select.value)}
+const buttons=document.querySelectorAll('.switch button'),img=document.querySelector('#product')
+function show(i){buttons.forEach((b,k)=>b.setAttribute('aria-pressed',i===k));img.classList.toggle('phone',!!i);img.src=i?'mobile.png':'showcase.png'}
+buttons.forEach((b,i)=>b.onclick=()=>show(i));show(innerWidth<701?1:0)
+if(location.protocol==='file:')document.querySelectorAll('a[href^="/"]').forEach(a=>a.href='http://127.0.0.1:4317'+a.getAttribute('href'))
+</script></body></html>

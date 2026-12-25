@@ -1,0 +1,38 @@
+{
+  "name": "resolva",
+  "version": "1.0.0",
+  "description": "Resolva local support workspace",
+  "scripts": {
+    "test": "node verify.cjs",
+    "build": "node build.cjs",
+    "start": "node build.cjs && node server.cjs",
+    "test:live": "node live-test.cjs && node channels-test.cjs && node support-test.cjs",
+    "backup": "node backup.cjs",
+    "test:experience": "node experience-test.cjs && node contrast.cjs",
+    "test:stage": "node stage.cjs",
+    "test:ops": "node stage.cjs ops",
+    "preflight": "node preflight.cjs",
+    "build:experience": "node build.cjs && node build-experience.cjs",
+    "test:https": "node stage.cjs https origin",
+    "package:trial": "node package-trial.cjs",
+    "scan:history": "node scan-history.cjs",
+    "test:load": "node stage.cjs load",
+    "test:soak": "node stage.cjs soak",
+    "test:analyze": "node soak-analysis.cjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "commonjs",
+  "dependencies": {
+    "@playwright/test": "^1.66.0",
+    "imapflow": "^2.12.4",
+    "lucide": "^1.91.0",
+    "mailparser": "^3.15.5",
+    "nodemailer": "^10.6.7",
+    "pg": "^8.23.1",
+    "smtp-server": "^3.21.12",
+    "vue": "^3.5.47",
+    "web-push": "^4.0.0"
+  }
+}

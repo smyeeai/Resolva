@@ -1,0 +1,24 @@
+node_modules/
+.db-password
+*.sqlite*
+*.log
+.env*
+
+.providers*.json
+.providers*.dpapi
+.push-keys
+backups/
+scan-reports/
+metrics/
+
+# Local configuration and generated artifacts
+.scanner.json
+.providers*
+*.dpapi
+*.rvb
+*.dump
+trial-package-*/
+*.bak
+*.tmp
+playwright-report/
+test-results/

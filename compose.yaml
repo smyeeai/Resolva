@@ -1,0 +1,22 @@
+name: resolva
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: resolva
+      POSTGRES_USER: resolva
+      POSTGRES_PASSWORD_FILE: /run/secrets/password
+    secrets: [password]
+    ports: ["127.0.0.1:55437:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U resolva -d resolva"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+secrets:
+  password:
+    file: .db-password
+volumes:
+  pgdata:
+

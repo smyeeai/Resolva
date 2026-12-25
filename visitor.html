@@ -1,0 +1,170 @@
+<!doctype html><html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Resolva · 在线咨询</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f4f5fb;color:#202234;font:16px/1.6 system-ui;display:grid;place-items:center;height:100dvh}main{background:white;width:min(100%,540px);height:min(100dvh,760px);border-radius:22px;display:flex;flex-direction:column;overflow:hidden}header,form{padding:20px;display:flex;align-items:center;gap:12px}header{border-bottom:1px solid #eee}small{color:#565c70;margin-left:auto}section{flex:1;overflow:auto;padding:16px}p{width:fit-content;max-width:86%;border-radius:16px;background:#f2f3f7;padding:11px 16px;white-space:pre-wrap;overflow-wrap:anywhere}.mine{background:#ececff;margin-left:auto}button,input{border:0;border-radius:12px;font:inherit;padding:11px 16px}input{background:#f3f4f9;min-width:0;flex:1}button{background:#504be0;color:white;cursor:pointer}button:disabled{opacity:.6}form{padding:12px;gap:6px}button{padding:11px 13px}details{padding:6px 12px;overflow-wrap:anywhere}summary,label{cursor:pointer}#help{max-height:32dvh;overflow:auto;background:#f4f5fb}#help input{width:100%;background:white}#rate,#pending{text-align:center;overflow-wrap:anywhere}#rate button{background:none;color:#805100;font-size:22px;padding:3px 8px}#pending button,p button{background:white;color:#343097;overflow-wrap:anywhere}p button{display:block}label{font-size:24px;display:grid;place-items:center;width:44px;height:44px}header strong{overflow-wrap:anywhere}header small{flex-shrink:0}body{height:var(--vh,100dvh)}main{height:min(var(--vh,100dvh),760px)}section{min-height:0}form{padding-bottom:max(12px,env(safe-area-inset-bottom))}form label,form button{flex-shrink:0}#rate button{min-width:44px;min-height:44px}#help select,#help summary{font:inherit;min-height:44px;max-width:100%}#help summary{padding:10px 0}form input::placeholder{color:#565c70}#pending{max-height:25dvh;overflow:auto}form label:focus-visible{outline:2px solid #504be0;border-radius:10px}
+@media(max-height:480px){header{padding:6px 14px}#help{max-height:16dvh}section{padding:8px}form{padding:5px}#rate{max-height:48px;overflow:auto}}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark}body{background:#121319;color:#fafaff}main,#pending button,p button{background:#191a21;color:#fafaff}header{border-color:#343641}small,form input::placeholder{color:#bec1d2}p,#help,input,#help input{background:#252732;color:#fafaff}.mine{background:#303052}#rate button{color:#ffd381}}
+.earlier,#latest{background:#eeefff;color:#4642c6;display:block;margin:8px auto;min-height:44px}.earlier:disabled{opacity:.5}#latest[hidden]{display:none}</style>
+<main><header><strong>Resolva</strong><small>连接中</small></header><div id="help"></div><section aria-live="polite"></section><button id="latest" hidden></button><div id="rate"></div><div id="pending"></div><form><input type="text" maxlength="4000" placeholder="请输入您的问题…" aria-label="消息"><label for="attach" role="button" tabindex="0">＋</label><button disabled>发送</button></form><input type="file" hidden id="attach" accept=".jpg,.jpeg,.png,.pdf,.txt"></main>
+<script>
+const $=selector=>document.querySelector(selector),base='/api/'+location.pathname.split('/').pop()+'/'
+const api=async(action,data={})=>{const r=await fetch(base+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});if(!r.ok)throw r.status;return r.json()}
+const lang=navigator.language.toLowerCase()
+const index=lang.startsWith('zh')?(/hant|tw|hk|mo/.test(lang)?6:0):Math.max(1,['zh','en','es','fr','de','pt','tw','ja','ko'].indexOf(lang.split('-')[0]))
+const [title,connecting,connected,greeting,hint,send,failure,unknown,reconnect]=[
+'在线咨询|连接中|已连接|你好，有什么可以帮你？|请输入您的问题…|发送|连接失败，请刷新|未确认，请重试|正在重连',
+'Chat|Connecting|Connected|How can we help?|Type a message…|Send|Refresh to reconnect|Unconfirmed, retry|Reconnecting',
+'Chat|Conectando|En línea|¿Cómo podemos ayudarte?|Escribe un mensaje…|Enviar|Actualiza para conectar|Sin confirmar, reintenta|Reconectando',
+'Chat|Connexion|Connecté|Comment vous aider ?|Votre message…|Envoyer|Actualisez la page|Non confirmé, réessayez|Reconnexion',
+'Chat|Verbinden|Verbunden|Wie können wir helfen?|Nachricht…|Senden|Seite neu laden|Nicht bestätigt, erneut versuchen|Verbinde erneut',
+'Chat|Conectando|Conectado|Como podemos ajudar?|Sua mensagem…|Enviar|Atualize a página|Não confirmado, tente de novo|Reconectando',
+'線上諮詢|連線中|已連線|您好，有什麼可以幫您？|輸入訊息…|傳送|連線失敗，請重整|未確認，請重試|重新連線中',
+'チャット|接続中|接続済み|ご用件をお聞かせください。|メッセージを入力…|送信|再読み込みしてください|未確認。再試行してください|再接続中',
+'채팅|연결 중|연결됨|무엇을 도와드릴까요?|메시지 입력…|보내기|새로고침하세요|미확인, 재시도하세요|재연결 중'
+][index].split('|')
+document.documentElement.lang=['zh-Hans','en','es','fr','de','pt','zh-Hant','ja','ko'][index]
+document.title='Resolva · '+title;$('small').textContent=connecting;$('form input').placeholder=hint;$('form input').setAttribute('aria-label',hint);$('form button').textContent=send
+let pending,seq=0,file=null,lastLibrary='',cached=new Map(),hasOlder=false,loaded=false,readingOld=false,refreshing=null,queued=null,forceFollow=false,cacheEpoch=0
+const [earlier,newest]=['更早消息|最新消息','Earlier messages|Latest messages','Mensajes anteriores|Últimos mensajes','Messages précédents|Derniers messages','Ältere Nachrichten|Neueste Nachrichten','Mensagens anteriores|Mensagens recentes','較早訊息|最新訊息','以前のメッセージ|最新メッセージ','이전 메시지|최신 메시지'][index].split('|')
+const [help,rate,thanks,attach]=['帮助中心|满意度|感谢评价|附件','Help center|Rate support|Thank you|Attach','Ayuda|Valorar|Gracias|Adjuntar','Aide|Évaluer|Merci|Joindre','Hilfe|Bewerten|Danke|Anhang','Ajuda|Avaliar|Obrigado|Anexar','幫助中心|滿意度|感謝評價|附件','ヘルプ|評価|ありがとうございます|添付','도움말|평가|감사합니다|첨부'][index].split('|')
+$('label').title=attach
+$('label').setAttribute('aria-label',attach)
+$('label').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#attach').click()}}
+window.visualViewport?.addEventListener('resize',()=>document.documentElement.style.setProperty('--vh',visualViewport.height+'px'))
+function el(tag,text){const node=document.createElement(tag);node.textContent=text;return node}
+function knowledge(items){
+ const key=JSON.stringify(items)
+ if(lastLibrary===key)return
+ lastLibrary=key;const host=$('#help');host.replaceChildren()
+ if(!items.length)return
+ const box=el('details',''),filter=el('input',''),lang=el('select',''),answers=el('div','')
+ const langs=[...new Set(items.map(i=>i.locale))]
+ for(const n of langs)lang.add(new Option(['简体中文','English','Español','Français','Deutsch','Português','繁體中文','日本語','한국어'][n],n))
+ lang.value=langs.includes(index)?index:langs.includes(1)?1:langs[0]
+ filter.placeholder='⌕ '+help
+ function search(){
+  answers.replaceChildren()
+  for(const v of items.filter(i=>i.locale===+lang.value&&(i.title+' '+i.body).toLowerCase().includes(filter.value.toLowerCase()))){
+   const d=el('details',''),content=el('div',v.body);content.style.whiteSpace='pre-wrap';d.append(el('summary',v.title),content);answers.append(d)
+  }
+ }
+ filter.oninput=lang.onchange=search;search()
+ box.append(el('summary',help),lang,filter,answers);host.append(box)
+}
+function score(state,rating){
+ const host=$('#rate');host.replaceChildren()
+ if(state!==3)return
+ if(rating){host.textContent=thanks+' · '+rating+'/5';return}
+ host.textContent=rate+' '
+ for(let value=1;value<=5;value++){
+  const star=el('button','☆');star.setAttribute('aria-label',value+'/5')
+  star.onclick=async()=>{try{await api('rate',{value})}finally{read()}}
+  star.onmouseenter=()=>Array.from(host.children).forEach((s,i)=>s.textContent=i<value?'★':'☆')
+  host.append(star)
+ }
+}
+function clearFile(){file=null;$('#pending').replaceChildren()}
+function add(f){
+ if(!f)return
+ if(!f.size||f.size>3145728||!/[.](png|jpe?g|pdf|txt)$/i.test(f.name)){$('small').textContent='PNG · JPG · PDF · TXT ≤ 3 MB';return}
+ const reader=new FileReader()
+ reader.onload=()=>{file={name:f.name,data:reader.result.split(',')[1]};const btn=el('button',f.name+' ×');btn.onclick=clearFile;$('#pending').replaceChildren(btn)}
+ reader.readAsDataURL(f)
+}
+$('#attach').onchange=e=>{add(e.target.files[0]);e.target.value=''}
+$('form input').onpaste=e=>{if(e.clipboardData.files.length){e.preventDefault();add(e.clipboardData.files[0])}}
+async function downloadFile(id){
+ const f=await api('file',{id})
+ const a=el('a','');a.href=URL.createObjectURL(new Blob([Uint8Array.from(atob(f.data),c=>c.charCodeAt(0))]));a.download=f.filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+function read(){
+ if(refreshing){
+  if(!queued)queued=refreshing.then(()=>{queued=null;return read()})
+  return queued
+ }
+ refreshing=refresh().finally(()=>refreshing=null)
+ return refreshing
+}
+async function refresh(){
+ const n=++seq
+ try{
+ let response
+ do{
+ const last=cached.size?[...cached.keys()].reduce((a,b)=>Math.max(a,b),0):0
+ response=await api('read',{compact:true,after:loaded?last:undefined})
+ for(const m of response.messages)cached.set(m.id,m)
+ if(!loaded){hasOlder=response.more;loaded=true;break}
+ }while(response.more)
+ const {org,branding,library,state,rating}=response
+ const messages=[...cached.values()].sort((a,b)=>a.id-b.id)
+ if(n!==seq)return
+ knowledge(library||[]);score(state,rating)
+ $('strong').textContent=branding?.name||org;$('small').textContent=connected
+ const color=branding?.color||'#504be0'
+ const lum=color.slice(1).match(/../g).reduce((s,h,i)=>s+Math.pow((parseInt(h,16)/255+.055)/1.055,2.4)*[.2126,.7152,.0722][i],0)
+ $('form button').style.background=color;$('form button').style.color=lum>.179?'black':'white'
+ $('header').style.borderTop='4px solid '+color
+ const box=$('section'),lastTop=box.scrollTop,follow=box.scrollHeight-box.scrollTop-box.clientHeight<36||forceFollow;box.replaceChildren()
+ if(hasOlder){
+  const btn=el('button',earlier);btn.className='earlier';btn.disabled=readingOld
+  btn.onclick=older;box.append(btn)
+ }
+ if(!messages.length)box.textContent=branding?.welcome||greeting
+ for(const m of messages){const p=document.createElement('p');p.dataset.message=m.id;p.textContent=m.filename===m.body?'':m.body;if(m.filename){const btn=el('button',m.filename+' ↓');btn.onclick=()=>downloadFile(m.id);p.append(btn)
+ if(/\.(png|jpg|jpeg)$/i.test(m.filename)){
+ const view=el('button','◩ '+m.filename)
+ view.onclick=async()=>{
+  const f=await api('file',{id:m.id})
+  const dlg=el('dialog',''),img=el('img','')
+  img.alt=f.filename;img.style.cssText='display:block;max-width:76vw;max-height:70dvh'
+  img.src='data:image/'+(/\.png$/i.test(f.filename)?'png':'jpeg')+';base64,'+f.data.replace(/\s/g,'')
+  const exit=el('button','×');exit.onclick=()=>dlg.close()
+  dlg.append(exit,img);document.body.append(dlg);dlg.onclose=()=>dlg.remove();dlg.showModal()
+ }
+ p.append(view)
+ }
+ }if(!m.kind)p.className='mine';box.append(p)}
+ box.scrollTop=follow?box.scrollHeight:lastTop;forceFollow=false
+ const jump=$('#latest')
+ jump.hidden=(follow&&cached.size<=50)||!messages.length
+ jump.textContent=newest+' ↓'
+ }catch(e){$('small').textContent=failure;if(e===401||e===404){cached.clear();$('section').replaceChildren();$('#latest').hidden=true;loaded=false;hasOlder=false}}
+}
+async function older(){
+ if(readingOld||!hasOlder)return
+ readingOld=true
+ const box=$('section'),top=box.scrollTop,height=box.scrollHeight,epoch=cacheEpoch
+ try{
+  if(refreshing)await refreshing
+  const data=await api('history',{before:[...cached.keys()].reduce((a,b)=>Math.min(a,b),Infinity)})
+  if(epoch!==cacheEpoch)return
+  for(const m of data.messages)cached.set(m.id,m)
+  hasOlder=data.more
+  await read()
+  box.scrollTop=top+box.scrollHeight-height
+ }catch{$('small').textContent=failure}
+ finally{readingOld=false;const btn=$('.earlier');if(btn)btn.disabled=false}
+}
+$('form').onsubmit=async e=>{
+ e.preventDefault();const body=$('form input').value.trim()
+ if((!file&&!body)||$('form button').disabled)return
+ if(pending?.body!==body||pending.file!==file)pending={body,file,nonce:crypto.randomUUID()}
+ $('form button').disabled=true
+ try{await api('send',pending);forceFollow=true;if(file===pending.file)clearFile();pending=null;if($('form input').value.trim()===body)$('form input').value='';await read()}
+ catch{$('small').textContent=unknown}finally{$('form button').disabled=false}
+}
+$('#latest').onclick=async()=>{
+ cacheEpoch++
+ const tail=[...cached.values()].sort((a,b)=>a.id-b.id).slice(-50)
+ if(cached.size>tail.length)hasOlder=true
+ cached=new Map(tail.map(m=>[m.id,m]))
+ forceFollow=true
+ await read()
+ $('section').scrollTop=$('section').scrollHeight;$('#latest').hidden=true
+}
+$('section').onscroll=()=>{if(cached.size<=50&&$('section').scrollHeight-$('section').scrollTop-$('section').clientHeight<36)$('#latest').hidden=true}
+api('start').then(()=>{
+ const events=new EventSource(base+'events')
+ events.onmessage=read;events.onerror=()=>$('small').textContent=reconnect
+ $('form button').disabled=false;read()
+}).catch(()=>$('small').textContent=failure)
+</script></html>
+

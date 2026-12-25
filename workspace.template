@@ -1,0 +1,145 @@
+<a v-if="!live" class="demoBar" href="http://127.0.0.1:4317/">{{x('演示模式')}} · {{x('进入本地工作台')}} ↗</a>
+<div v-if="live&&me&&(offline||!connected||!streamReady)" class="connectionBar" role="status"><span>{{connectionLabel}}</span><button :disabled="offline||retryingConnection" @click="retryConnection">{{x('重新连接')}}</button></div>
+<main :class="{reading,opened,demoMode:!live}">
+<aside v-if="!page||page>=8">
+ <a class="brand" :href="live?'/home':'home.html'" target="_blank" rel="noopener" aria-label="Resolva"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Resolva">
+<defs><linearGradient id="rv" x2=".85" y2="1"><stop stop-color="#766cff"/><stop offset="1" stop-color="#4334ce"/></linearGradient></defs>
+<rect width="64" height="64" rx="19" fill="url(#rv)"/>
+<path fill="#fff" d="M15 50V16h21a12 12 0 0 1 3.2 23.55L51 51H40L22 32h14a4 4 0 0 0 0-8H23v18Z"/>
+<path fill="#b4e7ff" d="M15 50l8-8h7l-8 8z"/>
+</svg>Resolva</a>
+ <nav><button v-for="(i,k) in ['Inbox','UserRound','UsersRound','Clock3','CircleCheck']" :class="{active:!page&&filter===k}" @click="pick(k)"><i-c :n="i"></i-c>{{t(k)}}<small>{{count(k)}}</small></button></nav>
+ <hr><div class="caption">{{t(5)}}</div>
+ <nav><button v-for="(i,k) in ['MessagesSquare','Mail']" :class="{active:!page&&filter===k+5}" @click="pick(k+5)"><i-c :n="i"></i-c>{{t(6+k)}}<small>{{count(k+5)}}</small></button></nav>
+ <hr><nav><button v-for="(i,k) in ['ContactRound','ChartNoAxesColumn','Settings2']" :class="{active:page===k+8}" @click="go(k+8)"><i-c :n="i"></i-c>{{t(8+k)}}</button></nav>
+ <button class="profile" @click="go(10)"><avatar :idx="live?-1:9"></avatar><span>{{me}}<small>{{org}}</small></span><i-c n="ChevronsUpDown"></i-c></button>
+</aside>
+<!-- pages -->
+<template v-if="!page">
+<section v-if="live&&firstVisit" class="list empty welcomeStart">
+<div class="introPane">
+<div class="startMark"><i-c n="MessagesSquare"></i-c></div>
+<small>{{org}}</small><h1>{{x('试着接待第一位访客')}}</h1>
+<p>{{x('打开访客窗口，发送一句话，再回到这里回复。')}}</p>
+<a class="liveLink" :href="link" target="_blank" rel="noopener">{{x('打开访客窗口')}}<i-c n="ArrowUpRight"></i-c></a>
+<div class="startMore"><button v-if="admin" :disabled="busy" @click="sample"><i-c n="Mail"></i-c>{{x('生成测试来信')}}</button><button @click="navigateSettings(3)"><i-c n="CodeXml"></i-c>{{x('网站聊天组件')}}</button></div>
+</div>
+<footer><button v-for="(n,k) in ['Inbox','ContactRound','ChartNoAxesColumn','Settings2']" @click="k?go(7+k):pick(0)"><i-c :n="n"></i-c>{{t(k?7+k:0)}}</button></footer>
+</section>
+<template v-else>
+<section class="list">
+<header><h1>{{t(filter>4?filter+1:filter)}}</h1><button @click="show(30)" :title="t(30)" :aria-label="t(30)"><i-c n="ListFilter"></i-c></button><button @click="show(31)" :title="t(31)" :aria-label="t(31)"><i-c n="SquarePen"></i-c></button></header>
+<small class="historyProgress" role="status" v-if="live&&loadingHistory">{{x('正在加载历史，数量仍在更新')}} · {{people.length}}</small><label class="search"><i-c n="Search"></i-c><input ref="lookup" v-model="q" :aria-label="t(11)" :placeholder="live?x('搜索客户、编号或消息'):t(11)" type="search"></label>
+<button class="reset" v-if="live&&narrowed" @click="filterApply(true)">{{t(30)}} · {{visible.length}} ×</button><button v-if="sliceBy" class="reset" @click="sliceBy=null">{{sliceBy.name}} ×</button><small v-if="live&&!connected">{{x('正在重连…')}}</small><small class="historyProgress" role="status" v-if="live&&searching">{{x('搜索中')}}</small><div class="rows"><button class="row" v-for="c in live?displayedRows:visible" :key="c.id" :aria-current="c===cur" :class="{selected:c===cur}" @click="choose(c)">
+<div class="pic"><avatar :idx="c.id" :name="c.name"></avatar><i-c :n="c.mail?'Mail':'MessageCircle'" :class="{mail:c.mail}"></i-c></div>
+<div class="summary"><div class="line"><strong>{{c.name}}</strong><small>{{live?stamp(c.messages.at(-1).at,true):c.time}}</small></div>
+<template v-if="live"><div class="subject"><span v-if="isDraft(c)" class="late">{{x('草稿')}} · </span>{{c.mail?c.title:c.msg.at(-1)[1]}}</div>
+<div class="queueInfo"><span :class="{late:c.alerted}">{{c.alerted?x('已超时'):t(12+c.state)}}</span><small>{{c.owner===me?x('我'):c.owner||t(2)}}</small></div></template><template v-else><div class="subject">{{c.title}}</div><div class="preview">{{c.msg.at(-1)[1]}}</div></template></div><b class="dot" v-if="c.unread" :aria-label="x('未读')"></b>
+</button><button v-if="live&&rowLimit<visible.length" class="moreRows" @click="moreRows">{{x('加载更多')}} · {{Math.min(rowLimit,visible.length)}} / {{visible.length}}</button><p v-if="!visible.length">{{live&&(q||narrowed||sliceBy)?x('没有匹配的会话'):t(32)}}<button class="link" v-if="live&&(q||narrowed||sliceBy)" @click="resetSearch">{{x('重置')}}</button><button class="link" v-else-if="filter" @click="pick(0)">{{t(0)}}</button></p></div>
+<footer><button  :class="{on:page===(k?k+7:0)}" v-for="(i,k) in ['Inbox','ContactRound','ChartNoAxesColumn','Settings2']" @click="k?go(7+k):pick(0)"><i-c :n="i"></i-c>{{t(k?7+k:0)}}</button></footer>
+</section>
+<article v-if="cur">
+<header><button class="back" @click="reading=false;opened=false" :aria-label="t(0)"><i-c n="ChevronLeft"></i-c></button>
+<div class="head"><strong :title="cur.email">{{cur.name}}</strong><small><b :class="'s'+cur.state"></b>{{t(12+cur.state)}} · #{{live?cur.id:1286-cur.id}}</small></div>
+<button @click="show(16)" :aria-label="t(16)" :title="t(16)"><i-c n="Clock3"></i-c></button>
+<button class="resolve" :title="t(cur.state===3?18:17)" :aria-label="t(cur.state===3?18:17)" @click="update(cur.state===3?0:3)"><i-c :n="cur.state===3?'RotateCcw':'Check'"></i-c>{{t(cur.state===3?18:17)}}</button>
+<button :aria-expanded="opened" @click="opened=!opened;live&&!opened&&readIfVisible()" :class="{on:opened}" :aria-label="t(19)"><i-c n="PanelRight"></i-c></button></header>
+<div v-if="live&&q.trim()" class="contextTools">
+<button v-if="!context" @click="locate" :disabled="locating">{{x('定位匹配消息')}}</button>
+<template v-else><span role="status">{{x('搜索上下文')}} · {{context.position}} / {{context.total}}</span><div class="hitButtons">
+<button :aria-label="x('上一处')" :title="x('上一处')" :disabled="locating||!context.older" @click="locate(context.older)"><i-c n="ChevronUp"></i-c></button>
+<button :aria-label="x('下一处')" :title="x('下一处')" :disabled="locating||!context.newer" @click="locate(context.newer)"><i-c n="ChevronDown"></i-c></button></div><button @click="latestMessages">{{x('返回最新消息')}} ↓</button></template>
+</div><button v-if="live&&!context&&cur.messages.length>50" class="latestCache" @click="latestMessages">{{x('返回最新消息')}} ↓</button>
+<div class="history" ref="history" @scroll.passive="live&&readIfVisible()">
+<div v-if="!live" class="date">{{t(20)}}</div>
+<button v-if="live&&!context&&messageLimit<cur.message_count" class="moreMessages" @click="olderMessages" :disabled="renderingOlder">{{x('查看更早消息')}} · {{Math.max(0,cur.message_count-messageLimit)}}</button>
+<template v-for="entry in live?displayedMessages:cur.msg.map((m,pos)=>({m,pos}))" :key="live?entry.m[6]:entry.pos"><template v-for="({m,pos}) in [entry]"><div :data-message="m[6]" :tabindex="live&&context?.focus===m[6]?0:undefined" :class="['message','kind'+m[0],{matched:live&&context?.focus===m[6]}]">
+<avatar :idx="m[0]?(live?-1:9):cur.id" :name="m[0]?m[4]:cur.name"></avatar>
+<div class="content"><div class="by"><strong :title="m[4]||cur.name">{{live?attribution(m,cur):m[0]?(m[0]===2?t(22):me):cur.name}}</strong><small>{{live?stamp(entry.at||cur.messages[pos].at):m[2]}}</small><i-c v-if="!live&&m[0]===1" n="CheckCheck"></i-c></div>
+<div class="bubble">{{m[7]===m[1]?'':m[1]}}<button class="eml" v-if="m[7]" @click="download(m[6])"><i-c n="Paperclip"></i-c>{{m[7]}}</button><button v-if="live&&m[7]&&/\.(png|jpe?g)$/i.test(m[7])" @click="previewFile(m[6])" class="photoOpen"><i-c n="Image"></i-c>{{x('预览')}}</button><div v-if="m[5]" class="mailActions"><small>{{delivery(m[5])}}</small><button class="eml" @click="exportMail(m[6])">.eml ↓</button>
+<button v-if="admin&&services.address&&m[5]==='local'&&m[4]===me&&cur.msg.filter(x=>x[0]!==2).at(-1)[6]===m[6]" class="eml" :disabled="busy" @click="deliver(m)">{{x('确认外发')}}</button></div>
+<template v-if="live&&services.ai&&m[0]===0"><div class="mailActions">
+<select v-model="target" :aria-label="t(36)"><option v-for="(l,i) in locales" :value="i">{{l}}</option></select>
+<button :disabled="busy" @click="ask(m,false)">{{x('翻译')}}</button><button :disabled="busy" @click="ask(m,true)">{{x('拟回复')}}</button></div>
+<div v-if="suggestions[m[6]]" class="translation">{{suggestions[m[6]].text}}<button v-if="suggestions[m[6]].reply" @click="useDraft(suggestions[m[6]].text)">{{x('插入草稿')}}</button></div></template><div class="translation" v-if="m[3]&&translate"><i-c n="Languages"></i-c>{{m[3]}}</div></div></div>
+</div></template></template>
+</div>
+<button v-if="live&&jumpId===cur.id" class="jumpNew" @click="latestMessages">{{x('新咨询')}} ↓</button>
+<small class="peerTyping" role="status" v-if="live&&currentTypists.length">{{currentTypists.map(p=>p.email).join(', ')}} · {{x('正在回复')}}</small><div class="composer" :class="{private:note}">
+<div class="tabs"><button :aria-pressed="!note" :class="{chosen:!note}" @click="note=false"><i-c n="Reply"></i-c>{{t(21)}}</button><button :aria-pressed="note" :class="{chosen:note}" @click="note=true"><i-c n="LockKeyhole"></i-c>{{t(22)}}</button>
+<button v-if="cur.id===0&&!note" :class="{on:translate}" @click="translate=!translate" :aria-label="t(23)"><i-c n="Languages"></i-c>{{translate?'ES ⇄ 中文':'ES'}}</button></div>
+<small class="privateHint" v-if="live&&note"><i-c n="LockKeyhole"></i-c>{{t(25).replace(/…$/,'')}}</small>
+<small class="draftStatus" v-if="live&&cur.files[+note]">{{x('附件刷新后需重新选择')}}</small><button v-if="live&&cur.files[+note]" class="eml" @click="cur.files[+note]=null">{{cur.files[+note].name}} ×</button>
+<textarea @input="live&&typingInput()" @blur="live&&stopTyping()" maxlength="4000" ref="field" :aria-label="note?t(22):t(21)" @paste="live&&upload($event)" v-model="cur.draft[+note]" :placeholder="note?(live?t(22):t(25)):t(24)" @keydown.ctrl.enter="live?submitKey($event):!$event.isComposing&&send(false)" @keydown.meta.enter="live?submitKey($event):!$event.isComposing&&send(false)"></textarea>
+<small v-if="live&&(draftStored||draftStorageError)" class="draftStatus" role="status">{{x(draftStorageError?'草稿暂存失败，请保留页面':'文字草稿保存在此标签页，刷新可恢复')}}</small><div v-if="live&&sendProblem&&!sending" class="sendProblem" role="status"><span>{{sendProblem}}</span><button v-if="canRetrySend" @click="retrySend" :disabled="busy||offline">{{x('核对后重试')}}</button></div>
+<small v-if="live&&sending?.id===cur.id&&sending.note===+note" class="draftStatus" role="status">{{x('发送中')}}</small><div class="tools"><button v-for="(i,k) in ['Zap','Paperclip','Smile']" :aria-label="t(33+k)" :title="t(33+k)" @click="k===1?$refs.file.click():show(33+k)"><i-c :n="i"></i-c></button><input hidden ref="file" type="file" accept=".jpg,.jpeg,.png,.pdf,.txt" @change="live?upload($event):attach($event)">
+<div class="send"><button :disabled="live&&(busy||offline)" @click="send(false)">{{live&&cur.mail&&!note?x('保存邮件'):t(note?27:26)}}<i-c v-if="!note" n="SendHorizontal"></i-c></button><button :disabled="live&&(busy||offline)" v-if="!note&&!(live&&cur.mail)" @click="show(28)" :aria-label="t(28)"><i-c n="ChevronDown"></i-c></button></div></div>
+</div>
+</article>
+<div v-else class="empty"><i-c n="Inbox"></i-c></div>
+<div class="shade" v-if="opened&&cur" @click="opened=false"></div>
+<section class="details" v-if="opened&&cur">
+<header><strong>{{t(19)}}</strong><button @click="opened=false" :aria-label="t(29)"><i-c n="X"></i-c></button></header>
+<div v-if="live&&cur.rating">★ {{cur.rating}} / 5</div><div class="person"><avatar :idx="cur.id" :name="cur.name"></avatar><strong>{{cur.name}}</strong><small>{{cur.email}}</small></div>
+<button v-if="live" class="editProfile" @click="editCustomer"><i-c n="Pencil"></i-c>{{x('编辑')}}</button><div class="fields"><div v-for="(v,k) in [cur.lang,cur.city,t(cur.mail?7:6)]"><i-c :n="['Globe2','MapPin','RadioTower'][k]"></i-c>{{t(36+k)}}<span>{{v}}</span></div></div>
+<hr><div class="fields"><button @click="show(39)"><i-c n="UserRound"></i-c>{{t(39)}}<span :title="cur.owner">{{live&&cur.owner===me?x('我'):cur.owner||t(2)}}</span><i-c n="ChevronDown"></i-c></button>
+<button @click="show(40)"><i-c n="CircleDot"></i-c>{{t(40)}}<span>{{t(12+cur.state)}}</span><i-c n="ChevronDown"></i-c></button>
+<div v-if="cur.due">{{cur.due}}</div></div>
+<hr><button class="tags" @click="show(41)">{{t(41)}}<i-c n="Plus"></i-c></button><div class="chips"><button v-for="tag in cur.tags" @click="show(41)">{{tag}}</button></div>
+<template v-if="live"><p v-if="cur.profile.memo" class="memo">{{cur.profile.memo}}</p>
+<button v-if="admin" class="link" @click="inspectCustomer">{{x('客户数据')}}</button><hr><strong>{{x('会话历史')}} · {{related.length}}</strong>
+<button v-for="item in related" class="past" :class="{on:item===cur}" @click="historyOpen(item)"><span>{{item.title}}</span><small>#{{item.id}} · {{stamp(item.messages.at(-1).at)}}</small></button></template>
+</section>
+</template></template></main>
+<dialog ref="modal" :class="{photo:live&&photo}" @close="if(live){clearPhoto();clearPrivacy()}" @click.self="$refs.modal.close()"><section>
+<header><strong>{{t(panel)}}</strong><button @click="$refs.modal.close()" :aria-label="t(29)"><i-c n="X"></i-c></button></header>
+<div v-if="panel===45" class="widget" lang="es">
+<div class="welcome"><avatar :idx="9"></avatar><div><strong>{{org}}</strong><small>En línea · Equipo de soporte</small></div></div>
+<div class="customer" ref="customer"><div v-for="m in people.find(c=>c.id===0).msg.filter(m=>m[0]!==2)" :class="{mine:!m[0]}">{{m[1]}}<small>{{m[2]}}</small></div></div>
+<form @submit.prevent="visit"><input placeholder="Escribe un mensaje…" v-model.trim="visitor"><button aria-label="Enviar"><i-c n="SendHorizontal"></i-c></button></form>
+</div><div class="options" v-else>
+
+
+
+<template v-if="live&&panel===34"><img :src="photo" :alt="photoName"><a :href="photo" :download="photoName">{{photoName}} ↓</a></template>
+<template v-if="live&&panel===19&&scopeInfo">
+<button v-if="retentionReview" @click="returnRetention">{{x('返回到期列表')}}</button>
+<strong>{{scopeInfo.identity}}</strong>
+<small>{{x('会话历史')}} {{scopeInfo.threads}} · {{x('消息')}} {{scopeInfo.messages}} · {{t(34)}} {{scopeInfo.files}}</small>
+<small>{{x('含内部备注和附件，仅供管理员使用。')}}</small>
+<button class="confirm" @click="privacyAction('archive')" :disabled="busy||scopeInfo.pending">{{x('导出客户')}} · JSON</button>
+<details><summary>{{x('删除客户')}}</summary>
+<small>{{x('永久删除当前库中该客户全部会话，外部邮箱及原备份保留。')}}</small>
+<label>{{x('输入上方标识')}}<input v-model="eraseWord" autocomplete="off"></label>
+<label>{{x('当前密码')}}<input v-model="erasePassword" type="password" autocomplete="current-password"></label>
+<button class="danger" :disabled="busy||scopeInfo.pending||eraseWord!==scopeInfo.identity||!erasePassword" @click="privacyAction('erase')">{{x('删除客户')}}</button>
+</details><small role="alert" v-if="opsError||scopeInfo.pending">{{opsError||x('处理中，请勿重发')}}</small>
+</template>
+<template v-else-if="live&&panel===19">
+<label v-for="(label,key) in {alias:x('显示名称'),city:t(37),lang:t(36)}">{{label}}<input v-model="profileEdit[key]" maxlength="80"></label>
+<label>{{t(22)}}<textarea maxlength="1000" v-model="profileEdit.memo" :placeholder="t(25)"></textarea></label>
+<button class="confirm" @click="saveCustomer">{{x('保存设置')}}</button></template>
+<template v-if="live&&panel===30"><label>{{t(0)}}<select v-model="pendingQueue"><option v-for="k in [0,1,2,3,4,5,6]" :value="k">{{queueName(k)}} · {{count(k)}}</option></select></label>
+<label>{{t(40)}}<select v-model="pendingFilters.state"><option :value="-1">—</option><option v-for="k in [0,1,2,3]" :value="k">{{t(k+12)}}</option></select></label>
+<label>{{t(39)}}<select v-model="pendingFilters.owner"><option value="*">—</option><option value="">{{t(2)}}</option><option v-for="v in members.filter(v=>v.active)" :value="v.email">{{v.email}}</option></select></label>
+<label>{{t(41)}}<select v-model="pendingFilters.tag"><option value="">—</option><option v-for="v in [...new Set(people.flatMap(c=>c.tags))]">{{v}}</option></select></label>
+<label>{{x('最近活动')}} ≥ <input type="date" v-model="pendingFilters.since"></label>
+<label>{{x('最近活动')}} ≤ <input type="date" v-model="pendingFilters.until"></label>
+<label>{{t(34)}}<input type="checkbox" v-model="pendingFilters.files"></label>
+<label>{{x('已超时')}}<input type="checkbox" v-model="pendingFilters.late"></label>
+<small role="alert" v-if="pendingFilters.until&&pendingFilters.since>pendingFilters.until">{{x('请检查日期范围')}}</small><button class="confirm" :disabled="!!pendingFilters.until&&pendingFilters.since>pendingFilters.until" @click="filterApply(false)">{{t(30)}} · {{previewCount}}</button><button @click="filterApply(true)">{{x('重置')}}</button>
+</template>
+<template v-if="!live&&panel===30"><button v-for="k in [0,1,2,3,4,5,6]" @click="pick(k);close()">{{t(k>4?k+1:k)}} · {{count(k)}}</button></template>
+<template v-if="panel===31"><input type="email" :aria-label="t(7)" placeholder="name@example.com" v-model="recipient"><input :placeholder="t(42)" v-model="topic"><template v-if="live"><textarea @paste="upload($event,true)" v-model="letter" maxlength="4000" :placeholder="x('正文')"></textarea><label>{{t(34)}}<input type="file" accept=".png,.jpg,.jpeg,.pdf,.txt" @change="upload($event,true)"></label><small v-if="composeFile">{{x('附件刷新后需重新选择')}}</small><small v-if="composeFile" @click="composeFile=null">{{composeFile.name}} ×</small><small>{{x('仅保存到本机，可下载 .eml 文件。')}}</small></template><button @click="create" :disabled="live&&(!letter.trim()||!topic.trim()||!recipient||busy)">{{live?x('保存邮件'):t(21)}} →</button></template>
+<template v-if="panel===16"><input :aria-label="t(16)" type="datetime-local" v-model="due" @input="live&&(invalidDue=false)"><small role="alert" v-if="live&&invalidDue">{{t(43)}}</small><button @click="schedule">{{t(16)}}</button></template>
+<button v-if="panel===28" @click="close();send(true)">{{t(28)}}</button>
+<template v-if="live&&panel===33">
+<button v-for="v in library.filter(v=>!v.public).sort((a,b)=>(b.locale===locale)-(a.locale===locale))" @click="insert(v.body)">{{v.title}} · {{locales[v.locale]}}</button>
+<button @click="close();go(10);sectionId=2;$nextTick(()=>$refs.library.scrollIntoView())">{{t(10)}} · {{t(33)}}</button></template>
+<template v-else-if="panel===33||panel===35"><button v-for="v in panel===35?['😊','👍','🙏','🎉']:replies" @click="insert(v)">{{v}}</button></template>
+<template v-if="panel===39"><button v-for="v in live?[...members.filter(m=>m.active).map(m=>m.email),'']:['林晓','Alex Chen','Mia Lee','']" @click="live?edit({assignee:members.find(m=>m.email===v)?.id||null}):cur.owner=v;close()">{{v||t(2)}}</button></template>
+<template v-if="panel===40"><button v-for="k in [0,1,2,3]" @click="k===2?show(16):update(k)">{{t(12+k)}}</button></template>
+<template v-if="panel===41"><input v-model.trim="tag" :placeholder="t(41)" @keyup.enter="addTag"><button @click="addTag">+ {{t(41)}}</button><button v-for="(v,k) in cur.tags" @click="live?edit({tags:cur.tags.filter((_,j)=>j!==k)}):cur.tags.splice(k,1)">{{v}} ×</button></template>
+</div></section></dialog><div class="toast" role="status" v-if="notice"><button v-if="live&&incomingId" @click="jump">{{notice}} →</button><template v-else>{{notice}}</template></div>
+
+

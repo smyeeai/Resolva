@@ -1,0 +1,56 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict')
+if(!process.env.RESOLVA_STAGE)throw Error('Stage required')
+const base='http://127.0.0.1:'+process.env.PORT
+const password=crypto.randomUUID()
+async function api(p,action,b={}){
+ return p.evaluate(async({action,b})=>{
+  const r=await fetch('/api/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)})
+  return r.ok?r.json():r.status
+ },{action,b})
+}
+;(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROME})
+ try{
+  const a=await browser.newPage(),b=await browser.newPage(),c=await browser.newPage()
+  for(const p of [a,b,c]){p.setDefaultTimeout(5000);await p.goto(base)}
+  await api(a,'register',{email:'owner@example.com',org:'Presence',password})
+  await api(c,'register',{email:'outside@example.com',org:'Outside',password})
+  const {key}=await api(a,'invite',{email:'agent@example.com'})
+  await api(b,'register',{email:'agent@example.com',password,invite:key})
+  const member=await api(b,'read')
+  const {id}=await api(a,'compose',{to:'client@example.com',subject:'Presence',body:'Hello',nonce:'presence'})
+  await a.reload();await b.reload()
+  await a.click('.row');await b.click('.row')
+  await a.fill('.composer textarea','draft private contents')
+  await b.locator('.peerTyping').filter({hasText:'owner@example.com'}).waitFor()
+  assert.equal(await a.locator('.peerTyping').count(),0)
+  const own=await api(a,'read'),peer=await api(b,'read')
+  assert.equal(own.typing.length,0)
+  assert.equal(peer.typing[0].chat,id)
+  assert(!JSON.stringify(peer).includes('draft private contents'))
+  assert.equal((await api(c,'read')).typing.length,0)
+  assert.equal(await api(c,'typing',{id,active:true}),404)
+  await a.click('.tabs button:nth-child(2)')
+  await b.locator('.peerTyping').waitFor({state:'hidden'})
+  await a.fill('.composer textarea','internal note draft')
+  assert.equal((await api(b,'read')).typing.length,0)
+  await a.click('.tabs button:first-child')
+  await a.fill('.composer textarea','draft active again')
+  await b.locator('.peerTyping').waitFor()
+  await a.click('.send button')
+  await b.locator('.peerTyping').waitFor({state:'hidden'})
+  await b.fill('.composer textarea','agent active')
+  await a.locator('.peerTyping').waitFor()
+  await api(a,'member',{id:member.agent,active:false})
+  await a.locator('.peerTyping').waitFor({state:'hidden'})
+  assert.equal(await api(b,'typing',{id,active:true}),401)
+  let now=1000,notified=0
+  const fake=require('./presence.cjs')({one:async()=>({id:1}),all:async()=>[{hash:'s',id:2,email:'agent'}],fail:()=>{throw Error()},notify:()=>notified++,now:()=>now})
+  await fake.set({id:1,agent:2},'s',{id:1,active:true})
+  assert.equal((await fake.list({id:1,agent:3})).length,1)
+  now+=12001;fake.expire()
+  assert.equal((await fake.list({id:1,agent:3})).length,0)
+  assert.equal(notified,2)
+  console.log('PASS two-agent typing, no draft disclosure, note mode, send, revocation and expiry')
+ }finally{await browser.close()}
+})()

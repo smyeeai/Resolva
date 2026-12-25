@@ -1,0 +1,21 @@
+{
+  "name": "Resolva",
+  "short_name": "Resolva",
+  "display": "standalone",
+  "start_url": "/",
+  "scope": "/",
+  "theme_color": "#504be0",
+  "background_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/icon192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

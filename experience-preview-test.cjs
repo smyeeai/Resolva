@@ -1,0 +1,46 @@
+const {chromium}=require('playwright'),assert=require('assert/strict'),path=require('path'),{pathToFileURL}=require('url')
+;(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROME})
+ try{
+  const p=await browser.newPage({viewport:{width:1440,height:960}})
+  p.setDefaultTimeout(4000)
+  const errors=[],writes=[]
+  p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)})
+  p.on('request',r=>{if(r.url().includes('/api/'))writes.push(r.url())})
+  await p.goto(process.env.EXPERIENCE_URL||pathToFileURL(path.resolve('Resolva-experience.html')).href)
+  await p.waitForSelector('.row')
+  for(const [index,count] of [[0,40],[1,8],[2,5],[3,6],[4,10]]){
+   await p.locator('aside nav').nth(0).locator('button').nth(index).click()
+   assert.equal(await p.locator('.row').count(),count)
+  }
+  for(const [index,count] of [[0,20],[1,20]]){
+   await p.locator('aside nav').nth(1).locator('button').nth(index).click()
+   assert.equal(await p.locator('.row').count(),count)
+  }
+  await p.locator('aside nav').nth(0).locator('button').first().click()
+  await p.locator('.row').first().click()
+  await p.screenshot({path:'review/rich-demo-inbox.png'})
+  await p.locator('aside nav').last().locator('button').nth(1).click()
+  await p.waitForSelector('.timeline')
+  await p.screenshot({path:'review/rich-demo-reports.png'})
+  await p.locator('aside nav').last().locator('button').first().click()
+  assert.equal(await p.locator('.contact').count(),30)
+  await p.locator('aside nav').last().locator('button').last().click()
+  await p.click('[data-area="1"]')
+  assert((await p.innerText('.view')).includes('Alex Chen'))
+  await p.click('[data-area="5"]')
+  await p.locator('.view .member').filter({hasText:'同步最近 20 封'}).first().waitFor()
+  await p.locator('aside nav').first().locator('button').first().click()
+  await p.locator('.row').first().click()
+  await p.fill('.composer textarea','Test reply')
+  await p.locator('.send button').first().click()
+  await p.locator('.bubble').filter({hasText:'Test reply'}).waitFor()
+  await p.setViewportSize({width:390,height:844})
+  await p.screenshot({path:'review/rich-demo-mobile.png'})
+  await p.click('.back')
+  await p.screenshot({path:'review/rich-demo-mobile-list.png'})
+  assert.deepEqual(errors,[])
+  assert.deepEqual(writes,[])
+  console.log('PASS all populated queues, contacts, reports, settings, reply and no backend API requests')
+ }finally{await browser.close()}
+})()
